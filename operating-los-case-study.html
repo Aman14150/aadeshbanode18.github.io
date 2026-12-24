@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Operating LOS Power BI Case Study | Aadesh Banode</title>
+<meta name="description" content="Case study: an enterprise Power BI reporting solution for a US-based Oil &amp; Gas company, covering revenue, expense and CAPEX reporting by fund, well and region. Built by Aadesh Banode.">
+<link rel="canonical" href="https://aadeshbanode18.github.io/operating-los-case-study.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Operating LOS Power BI Case Study | Aadesh Banode">
+<meta property="og:description" content="Enterprise Power BI reporting for a US-based Oil &amp; Gas company: data modelling, DAX, Power Query, SQL investigation and SharePoint-driven fund mapping.">
+<meta property="og:url" content="https://aadeshbanode18.github.io/operating-los-case-study.html">
+<meta property="og:image" content="https://aadeshbanode18.github.io/photo.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231274d6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='white'%3EAB%3C/text%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("portfolio-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#090e16;--surface:#0f1724;--raised:#15202f;--line:#213047;--line-strong:#34496a;
+--fg:#e8eef8;--muted:#98a9c2;--accent:#4aa8ff;--cyan:#4fd8e6;--btn:#1274d6;--on-btn:#ffffff;--glow:rgba(40,130,230,.20);--grid:rgba(130,170,220,.075);--warn:#f2c15c;--bad:#ff8a80}
+:root[data-theme="light"]{color-scheme:light;--bg:#f5f8fc;--surface:#ffffff;--raised:#edf3fa;--line:#d8e2ee;--line-strong:#aebfd6;
+--fg:#0d1828;--muted:#4b5d77;--accent:#0b66b5;--cyan:#0a7284;--btn:#0f6cbd;--on-btn:#ffffff;--glow:rgba(15,108,189,.13);--grid:rgba(30,80,140,.08);--warn:#8a5a00;--bad:#b42318}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+section[id]{scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
+.mono{font-family:"JetBrains Mono","Fira Code",ui-monospace,Consolas,monospace}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-weight:600;font-size:14px;min-height:42px;padding:0 18px;border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .2s,filter .2s;font-family:inherit}
+.btn-primary{background:var(--btn);color:var(--on-btn)}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-ghost{border-color:var(--line-strong);color:var(--fg);background:var(--surface)}
+.btn-ghost:hover{border-color:var(--accent)}
+.tag{display:inline-block;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12px;border:1px solid var(--line);background:var(--raised);color:var(--muted);border-radius:6px;padding:3px 8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:600;min-width:0}
+.logo b{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:8px;background:var(--btn);color:var(--on-btn);font-size:14px}
+.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-right{display:flex;gap:8px;align-items:center}
+.icon-btn{width:42px;padding:0}
+.hero{border-bottom:1px solid var(--line);background-image:radial-gradient(60% 55% at 78% 20%,var(--glow),transparent 70%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,44px 44px,44px 44px}
+.hero .wrap{padding-top:56px;padding-bottom:48px}
+.eyebrow{font-size:13px;color:var(--cyan)}
+h1{font-size:clamp(2rem,5.2vw,3.4rem);font-weight:800;margin-top:14px;max-width:18ch}
+.lede{margin-top:18px;max-width:46rem;font-size:1.1rem;color:var(--muted)}
+.role{margin-top:22px;display:inline-block;font-size:13px;border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:8px 12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;margin:32px 0 0;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.facts div{background:var(--surface);padding:16px 18px;min-width:0}
+.facts dt{font-size:12px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.facts dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.toc a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.toc a:hover{color:var(--fg);border-color:var(--accent)}
+.note{margin-top:20px;font-size:13px;color:var(--muted);max-width:46rem}
+main section{padding:64px 0}
+main section + section{border-top:1px solid var(--line)}
+main section.alt{background:var(--surface)}
+.head{max-width:44rem;margin-bottom:32px}
+.head h2{font-size:clamp(1.6rem,3.6vw,2.3rem);font-weight:700}
+.head p{margin-top:12px;color:var(--muted)}
+.cols{display:grid;gap:24px;grid-template-columns:1fr 1fr}
+.cols>*{min-width:0}
+.panel{padding:22px}
+.panel h3{font-size:1.05rem;font-weight:600;margin-bottom:12px}
+ul.ticks{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+ul.ticks li{position:relative;padding-left:22px;font-size:.95rem}
+ul.ticks li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.muted{color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.steps h3{font-size:1rem;font-weight:600}
+.steps p{font-size:.92rem;color:var(--muted);margin-top:2px}
+/* architecture */
+.arch{display:grid;gap:0;max-width:880px;margin:0 auto}
+.arch-sources{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.arch-sources>div,.arch-step{padding:14px 16px;text-align:center;font-weight:600;font-size:.95rem}
+.arch-sources span,.arch-step span{display:block;font-weight:400;font-size:.82rem;color:var(--muted);margin-top:2px}
+.arch-link{height:34px;position:relative;display:flex;justify-content:center}
+.arch-link::before{content:"";width:2px;background:var(--line-strong);height:100%}
+.arch-link::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--line-strong);border-bottom:0}
+.arch-step.final{border-color:var(--accent);background:var(--raised)}
+.arch-step small{display:block;margin-bottom:4px;font-size:11px;color:var(--cyan);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400}
+/* model svg */
+.figure{overflow-x:auto}
+.figure svg{display:block;width:100%;min-width:640px;height:auto}
+.box{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5}
+.box.key{stroke:var(--accent)}
+.box.fact{stroke:var(--cyan)}
+.t1{fill:var(--fg);font:600 14px Inter,"Segoe UI",sans-serif}
+.t2{fill:var(--muted);font:400 11.5px "JetBrains Mono",ui-monospace,monospace}
+.edge{stroke:var(--muted);stroke-width:1.5;fill:none}
+.card-n{fill:var(--cyan);font:700 12px "JetBrains Mono",ui-monospace,monospace}
+.caption{margin-top:12px;font-size:13px;color:var(--muted)}
+/* implementation */
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
+.grid2>*{min-width:0}
+.impl{padding:20px}
+.impl h3{font-size:1rem;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.impl h3 i{font-style:normal;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--cyan);flex:none}
+.impl p{margin-top:8px;font-size:.93rem;color:var(--muted)}
+/* mockup */
+.mock-wrap{border:1px dashed var(--line-strong);border-radius:12px;padding:14px;background:var(--surface)}
+.mock-label{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px}
+.mock-label strong{color:var(--warn)}
+.mock{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+.slicers{display:flex;flex-wrap:wrap;gap:8px}
+.slicers span{font-size:11.5px;border:1px solid var(--line-strong);border-radius:6px;padding:4px 10px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);min-width:0}
+.kpi small{font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.kpi i{display:block;height:20px;width:60%;border-radius:4px;background:var(--line-strong);margin-top:8px}
+.charts{display:grid;gap:10px;grid-template-columns:1.4fr 1fr}
+.charts>*{min-width:0}
+.chart{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface)}
+.chart small{font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.bars{display:flex;align-items:flex-end;gap:7px;height:110px;margin-top:10px}
+.bars i{flex:1;background:var(--accent);opacity:.8;border-radius:3px 3px 0 0}
+.rows{display:grid;gap:8px;margin-top:10px}
+.rows i{display:block;height:10px;border-radius:4px;background:var(--line-strong)}
+/* problem solution */
+.ps{display:grid;gap:12px}
+.ps-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ps-row>div{padding:16px 18px;min-width:0}
+.ps-row .p{border-left:3px solid var(--bad)}
+.ps-row .s{border-left:3px solid var(--cyan)}
+.ps-row small{display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--muted)}
+.ps-row p{font-size:.93rem}
+/* features + stack */
+.feat{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.feat div{padding:16px 18px;font-size:.95rem;font-weight:500}
+.feat div span{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:2px}
+.stack{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.stack div{padding:16px 18px}
+.stack b{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.95rem;color:var(--accent)}
+.stack span{font-size:.88rem;color:var(--muted)}
+.cta{text-align:center;padding:36px 20px}
+.cta h2{font-size:1.6rem}
+.cta p{margin:10px auto 0;max-width:34rem;color:var(--muted)}
+.cta .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:860px){
+  .cols,.grid2,.ps-row{grid-template-columns:1fr}
+  .arch-sources{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .charts{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .hide-s{display:none}
+  main section{padding:48px 0}
+  .hero .wrap{padding-top:36px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Aadesh Banode, back to portfolio"><b class="mono">AB</b><span>Aadesh Banode</span></a>
+    <div class="bar-right">
+      <a class="btn btn-ghost" href="./#projects">&larr;<span class="hide-s">&nbsp;All projects</span></a>
+      <button type="button" id="theme" class="btn btn-ghost icon-btn" aria-label="Switch to light mode">
+        <svg id="theme-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow mono">Case study &middot; Oil &amp; Gas / Energy</p>
+    <h1>Operating LOS Power BI Reporting Solution</h1>
+    <p class="lede">Enterprise financial and operational reporting for a US-based Oil &amp; Gas company. I investigated the source data, designed the model, wrote the DAX and built and supported the reports.</p>
+    <p class="role mono">Power BI Developer &nbsp;|&nbsp; Primary Technical Developer &nbsp;|&nbsp; Enterprise Reporting Solutions</p>
+    <dl class="facts">
+      <div><dt>Industry</dt><dd>Oil &amp; Gas / Energy</dd></div>
+      <div><dt>Project type</dt><dd>Enterprise Power BI reporting</dd></div>
+      <div><dt>Client</dt><dd>US-based Oil &amp; Gas company</dd></div>
+      <div><dt>Delivered at</dt><dd>Masycoda Solutions Pvt. Ltd.</dd></div>
+    </dl>
+    <nav class="toc" aria-label="On this page">
+      <a href="#overview">Overview</a><a href="#challenge">Challenge</a><a href="#investigation">Investigation</a><a href="#architecture">Architecture</a><a href="#implementation">Implementation</a><a href="#features">Features</a><a href="#solutions">Problems and solutions</a><a href="#stack">Stack</a><a href="#value">Value</a><a href="#contribution">My contribution</a>
+    </nav>
+    <p class="note">Client name, database and table names, queries, links and financial figures are withheld. Wells, funds and records shown here are anonymised or illustrative.</p>
+  </div>
+</div>
+
+<main>
+  <section id="overview">
+    <div class="wrap">
+      <div class="head"><h2>Project overview</h2><p>A Power BI solution for Lease Operating Statement (LOS) reporting that brings revenue, expenses and CAPEX together by fund, well and region.</p></div>
+      <div class="cols">
+        <div class="card panel">
+          <h3>Business objective</h3>
+          <p class="muted">Give finance and operations users one dependable reporting solution for operating results. It had to bring together data held in databases, SharePoint and Excel, and agree with the legacy Power BI reports it was checked against.</p>
+          <h3 style="margin-top:22px">Project scope</h3>
+          <ul class="ticks">
+            <li>LOS, revenue, expense and CAPEX reporting</li>
+            <li>Analysis by fund, well and region</li>
+            <li>Activity Month and Accounting Date filtering</li>
+            <li>Product-level and monthly expense analysis</li>
+            <li>Reconciliation against legacy reports</li>
+          </ul>
+        </div>
+        <div class="card panel">
+          <h3>My role and responsibilities</h3>
+          <p class="muted" style="margin-bottom:12px">I was the primary technical developer and independently handled the majority of the technical lifecycle:</p>
+          <ul class="ticks">
+            <li>Business requirement analysis</li>
+            <li>Database investigation and source-table identification</li>
+            <li>Data modelling and relationship design</li>
+            <li>Data cleaning and transformation</li>
+            <li>DAX development</li>
+            <li>Power BI report development</li>
+            <li>Complex fund and well mapping</li>
+            <li>Revenue and expense reconciliation</li>
+            <li>Troubleshooting and performance investigation</li>
+            <li>Testing, publication and production support</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="challenge" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Business challenge</h2><p>The reporting difficulty came from the data and the business rules around it more than from the visuals.</p></div>
+      <div class="feat">
+        <div class="card">Distributed data<span>Information was spread across databases, SharePoint and Excel.</span></div>
+        <div class="card">Missing well records<span>Some wells were absent from the data needed for reporting.</span></div>
+        <div class="card">Duplicate and inconsistent well names<span>The same well could appear under different names.</span></div>
+        <div class="card">Complex fund assignments<span>A well could be assigned to more than one fund.</span></div>
+        <div class="card">Inconsistent region information<span>Region values differed between sources.</span></div>
+        <div class="card">Records lost to filtering<span>Some revenue and expense records disappeared when filters were applied.</span></div>
+        <div class="card">Legacy report reconciliation<span>New results had to be explained against existing reports.</span></div>
+        <div class="card">Large fact tables<span>Performance had to be considered from the start.</span></div>
+        <div class="card">Maintainable fund mapping<span>Fund assignments needed a way to change without rebuilding the report.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="investigation">
+    <div class="wrap">
+      <div class="head"><h2>Technical investigation</h2><p>Before modelling anything, I worked out where the right data lived and how it fitted together.</p></div>
+      <ol class="steps">
+        <li><div><h3>Understand the requirement and the legacy reports</h3><p>Reviewed what the business needed and how the existing Power BI reports presented it, so there was a baseline to compare with.</p></div></li>
+        <li><div><h3>Explore the database and identify source tables</h3><p>Used SQL to investigate the database, find the tables that carried well, fund, region, revenue and expense information, and separate them from unrelated ones.</p></div></li>
+        <li><div><h3>Understand the relationships</h3><p>Worked out how wells, funds, regions and financial records related to each other, including where a well belonged to several funds.</p></div></li>
+        <li><div><h3>Find where records were being lost</h3><p>Compared results with the legacy reports, traced missing revenue and expense records back to the filtering step and identified the cause.</p></div></li>
+        <li><div><h3>Decide the correct filtering approach</h3><p>Chose how data should be filtered so the report kept every record the business expected to see.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="architecture" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Solution architecture</h2><p>Data flows from four kinds of source into a single Power BI model.</p></div>
+      <div class="arch" role="img" aria-label="Architecture flow: database, SharePoint Online, Excel and legacy Power BI reports feed data extraction and transformation, then Power Query and SQL investigation, then data modelling and relationships, then DAX business logic, and finally the Power BI LOS reporting solution.">
+        <div class="arch-sources">
+          <div class="card">Database<span>Operational data</span></div>
+          <div class="card">SharePoint Online<span>Fund assignments</span></div>
+          <div class="card">Excel<span>Supporting data</span></div>
+          <div class="card">Legacy Power BI reports<span>Reconciliation baseline</span></div>
+        </div>
+        <div class="arch-link"></div>
+        <div class="card arch-step"><small>STAGE 1</small>Data extraction and transformation<span>Cleaning, standardising, combining</span></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step"><small>STAGE 2</small>Power Query + SQL investigation<span>Shaping data and understanding sources</span></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step"><small>STAGE 3</small>Data modelling and relationships<span>Dimensions, mapping table, fact tables</span></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step"><small>STAGE 4</small>DAX business logic<span>Measures for LOS, revenue, expense and CAPEX</span></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step final"><small>OUTPUT</small>Power BI LOS reporting solution<span>Published reports for business users</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="implementation">
+    <div class="wrap">
+      <div class="head"><h2>Complex technical implementation</h2><p>Ten design decisions carried most of the project's difficulty.</p></div>
+
+      <div class="card panel figure" style="margin-bottom:28px">
+        <h3>Data model, simplified</h3>
+        <svg viewBox="0 0 760 400" role="img" aria-labelledby="model-title model-desc">
+          <title id="model-title">Simplified data model</title>
+          <desc id="model-desc">A Fund dimension links to a Well-Fund Mapping table, which links to the Well dimension. The Well dimension links to a Region dimension and to Revenue and Expense fact tables.</desc>
+          <g class="edge">
+            <path d="M120 96V150"/><path d="M210 188H300"/><path d="M480 188H570"/>
+            <path d="M360 226L285 290"/><path d="M420 226L495 290"/>
+          </g>
+          <g>
+            <rect class="box key" x="30" y="20" width="180" height="76" rx="10"/><text class="t1" x="46" y="52">Fund</text><text class="t2" x="46" y="74">dimension</text>
+            <rect class="box key" x="30" y="150" width="180" height="76" rx="10"/><text class="t1" x="46" y="182">Well&#8211;Fund Mapping</text><text class="t2" x="46" y="204">one row per assignment</text>
+            <rect class="box key" x="300" y="150" width="180" height="76" rx="10"/><text class="t1" x="316" y="182">Well</text><text class="t2" x="316" y="204">unique, one row per well</text>
+            <rect class="box" x="570" y="150" width="160" height="76" rx="10"/><text class="t1" x="586" y="182">Region</text><text class="t2" x="586" y="204">mapping + fallback</text>
+            <rect class="box fact" x="195" y="290" width="180" height="76" rx="10"/><text class="t1" x="211" y="322">Revenue</text><text class="t2" x="211" y="344">fact table</text>
+            <rect class="box fact" x="405" y="290" width="180" height="76" rx="10"/><text class="t1" x="421" y="322">Expense</text><text class="t2" x="421" y="344">fact table</text>
+          </g>
+          <g class="card-n">
+            <text x="108" y="112">1</text><text x="108" y="144">*</text>
+            <text x="216" y="181">*</text><text x="284" y="181">1</text>
+            <text x="486" y="181">1</text><text x="552" y="181">*</text>
+            <text x="345" y="246">1</text><text x="278" y="283">*</text>
+            <text x="432" y="246">1</text><text x="488" y="283">*</text>
+          </g>
+        </svg>
+        <p class="caption">Simplified and anonymised illustration of the design. 1 = one side, * = many side. Actual table names and the full model are confidential.</p>
+      </div>
+
+      <div class="grid2">
+        <article class="card impl"><h3><i>01</i>Well-name normalization and duplicate handling</h3><p>Well names arrived in inconsistent forms and included duplicates. I standardised the names in Power Query and removed duplicates so each well is represented once.</p></article>
+        <article class="card impl"><h3><i>02</i>Unique Well dimension design</h3><p>A single Well dimension with one row per well anchors the model, so well-level filtering behaves the same on every report page.</p></article>
+        <article class="card impl"><h3><i>03</i>Multiple fund assignments</h3><p>A well can belong to more than one fund. Storing one fund on the well would hide assignments, so fund assignment is modelled as a relationship of its own.</p></article>
+        <article class="card impl"><h3><i>04</i>Well&#8211;Fund Mapping table</h3><p>A mapping table holds one row per well and fund assignment. It resolves the many-to-many relationship between wells and funds.</p></article>
+        <article class="card impl"><h3><i>05</i>Separate Fund dimension</h3><p>Funds sit in their own dimension. That gives the report a clean fund slicer and a single place for fund attributes.</p></article>
+        <article class="card impl"><h3><i>06</i>Region mapping and fallback logic</h3><p>Region information differed between sources. A region mapping with fallback logic lets each well resolve to a region even when the primary value is missing or conflicting.</p></article>
+        <article class="card impl"><h3><i>07</i>Revenue and Expense modelling</h3><p>Revenue and expense records are modelled so both respond to the same fund, well, region and date filters, and can be reconciled with the legacy reports.</p></article>
+        <article class="card impl"><h3><i>08</i>Business Associate filter issue resolution</h3><p>Applying the Business Associate filter removed some revenue and expense records. I traced the loss to the filtering step, corrected the approach and checked the results against the legacy reports.</p></article>
+        <article class="card impl"><h3><i>09</i>Product classification and sorting</h3><p>Products are grouped into classifications with a defined sort order, so product-level analysis reads in a consistent sequence.</p></article>
+        <article class="card impl"><h3><i>10</i>SharePoint-based dynamic fund assignment maintenance</h3><p>Fund assignments are maintained in SharePoint Online and read dynamically by the report, so mapping changes do not require editing the Power BI file.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Dashboard features</h2><p>What report users can do with the solution.</p></div>
+      <div class="feat" style="margin-bottom:32px">
+        <div class="card">LOS reporting</div>
+        <div class="card">Revenue analysis</div>
+        <div class="card">Expense analysis</div>
+        <div class="card">CAPEX reporting</div>
+        <div class="card">Fund-based analysis</div>
+        <div class="card">Well-level filtering</div>
+        <div class="card">Region-level filtering</div>
+        <div class="card">Activity Month and Accounting Date filtering</div>
+        <div class="card">Financial KPI cards</div>
+        <div class="card">Monthly expense analysis</div>
+        <div class="card">Product-level analysis</div>
+      </div>
+      <div class="mock-wrap">
+        <div class="mock-label"><strong class="mono">ILLUSTRATIVE MOCKUP</strong><span class="muted">Not a screenshot of the client's report. Layout only, with no real data or values.</span></div>
+        <div class="mock" aria-hidden="true">
+          <div class="slicers"><span>Fund</span><span>Well</span><span>Region</span><span>Activity Month</span><span>Accounting Date</span></div>
+          <div class="kpis">
+            <div class="kpi"><small>Revenue</small><i></i></div>
+            <div class="kpi"><small>Expenses</small><i></i></div>
+            <div class="kpi"><small>CAPEX</small><i></i></div>
+            <div class="kpi"><small>Net result</small><i></i></div>
+          </div>
+          <div class="charts">
+            <div class="chart"><small>Monthly expense analysis</small><div class="bars"><i style="height:45%"></i><i style="height:62%"></i><i style="height:38%"></i><i style="height:74%"></i><i style="height:55%"></i><i style="height:82%"></i><i style="height:48%"></i><i style="height:66%"></i><i style="height:58%"></i><i style="height:70%"></i><i style="height:42%"></i><i style="height:60%"></i></div></div>
+            <div class="chart"><small>Product-level analysis</small><div class="rows"><i style="width:92%"></i><i style="width:74%"></i><i style="width:61%"></i><i style="width:43%"></i><i style="width:30%"></i><i style="width:18%"></i></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="solutions">
+    <div class="wrap">
+      <div class="head"><h2>Challenges and solutions</h2><p>The main problems, and the technical decision that answered each one.</p></div>
+      <div class="ps">
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Data spread across databases, SharePoint and Excel.</p></div><div class="card s"><small>Solution</small><p>Investigated the sources with SQL and combined them in Power Query into one model.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Missing wells and duplicate or inconsistent well names.</p></div><div class="card s"><small>Solution</small><p>Normalised names and built a unique Well dimension as the single reference list.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Wells assigned to several funds.</p></div><div class="card s"><small>Solution</small><p>Added a Well&#8211;Fund Mapping table and a separate Fund dimension.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Inconsistent region information.</p></div><div class="card s"><small>Solution</small><p>Created region mapping with fallback logic.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Revenue and expense records missing after filtering.</p></div><div class="card s"><small>Solution</small><p>Traced the Business Associate filter issue, corrected the filtering approach and reconciled with the legacy reports.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Large fact tables.</p></div><div class="card s"><small>Solution</small><p>Investigated performance and shaped the model and filtering with that in mind.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Fund mapping that is hard to maintain.</p></div><div class="card s"><small>Solution</small><p>Moved fund assignments into SharePoint Online so they can be updated without changing the report.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Technical stack</h2></div>
+      <div class="stack">
+        <div class="card"><b>Microsoft Power BI</b><span>Reports, model and publication</span></div>
+        <div class="card"><b>DAX</b><span>Business logic and measures</span></div>
+        <div class="card"><b>Power Query</b><span>Cleaning and transformation</span></div>
+        <div class="card"><b>SQL</b><span>Database investigation</span></div>
+        <div class="card"><b>SharePoint Online</b><span>Fund assignment maintenance</span></div>
+        <div class="card"><b>Excel</b><span>Supporting source data</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <div class="head"><h2>Business value</h2><p>What the solution gives the business. No savings or performance figures are claimed.</p></div>
+      <div class="cols">
+        <div class="card panel"><ul class="ticks">
+          <li>One reporting model covering data that used to sit in separate places</li>
+          <li>Consistent filtering by fund, well, region and date across the reports</li>
+          <li>Revenue and expense results that can be explained against the legacy reports</li>
+        </ul></div>
+        <div class="card panel"><ul class="ticks">
+          <li>Fund assignments the business can maintain in SharePoint</li>
+          <li>A clearer view of revenue, expenses and CAPEX at fund and well level</li>
+          <li>A model built to handle large fact tables and changing mappings</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contribution" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>My contribution</h2><p>I owned the technical work from first investigation to production support.</p></div>
+      <div class="cols">
+        <div class="card panel"><h3>What I owned</h3><ul class="ticks">
+          <li>Requirement analysis and database investigation</li>
+          <li>Source-table identification and relationship design</li>
+          <li>Data cleaning, transformation and the data model</li>
+          <li>All DAX business logic</li>
+        </ul></div>
+        <div class="card panel"><h3>And through delivery</h3><ul class="ticks">
+          <li>Power BI report development</li>
+          <li>Fund and well mapping, and revenue and expense reconciliation</li>
+          <li>Troubleshooting and performance investigation</li>
+          <li>Testing, publication and production support</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card cta">
+        <h2>Need a reporting problem investigated?</h2>
+        <p>I can take a vague business request, find the right data, design the model and deliver the report.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="./#contact">Get in touch</a>
+          <a class="btn btn-ghost" href="./Aadesh_Banode_Resume.pdf" download="Aadesh_Banode_Resume.pdf">Download resume</a>
+          <a class="btn btn-ghost" href="./#projects">More projects</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Aadesh Banode. Power Platform and Power BI Developer, Nagpur, India.</span>
+    <a href="#top" id="top-link">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("theme"), icon = document.getElementById("theme-icon");
+  var sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var moon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+  function paint() {
+    var dark = root.getAttribute("data-theme") !== "light";
+    icon.innerHTML = dark ? sun : moon;
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  btn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("portfolio-theme", next); } catch (e) {}
+    paint();
+  });
+  document.getElementById("top-link").addEventListener("click", function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

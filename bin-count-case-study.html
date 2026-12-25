@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bin Count &amp; Warehouse Inventory Case Study | Aadesh Banode</title>
+<meta name="description" content="Case study: a Microsoft Power Platform inventory counting and warehouse findings solution for a US-based beverage manufacturing company, using Power Apps, Power Automate, SQL Server, SharePoint REST API and Power BI. Built by Aadesh Banode, Power Platform Developer.">
+<link rel="canonical" href="https://aadeshbanode18.github.io/bin-count-case-study.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Bin Count &amp; Warehouse Inventory Case Study | Aadesh Banode">
+<meta property="og:description" content="Power Apps, Power Automate, SQL Server, SharePoint REST API and Power BI for bin counts and warehouse findings at a US-based beverage manufacturer.">
+<meta property="og:url" content="https://aadeshbanode18.github.io/bin-count-case-study.html">
+<meta property="og:image" content="https://aadeshbanode18.github.io/photo.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231274d6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='white'%3EAB%3C/text%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("portfolio-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#090e16;--surface:#0f1724;--raised:#15202f;--line:#213047;--line-strong:#34496a;
+--fg:#e8eef8;--muted:#98a9c2;--accent:#4aa8ff;--cyan:#4fd8e6;--btn:#1274d6;--on-btn:#ffffff;--glow:rgba(40,130,230,.20);--grid:rgba(130,170,220,.075);--warn:#f2c15c;--bad:#ff8a80}
+:root[data-theme="light"]{color-scheme:light;--bg:#f5f8fc;--surface:#ffffff;--raised:#edf3fa;--line:#d8e2ee;--line-strong:#aebfd6;
+--fg:#0d1828;--muted:#4b5d77;--accent:#0b66b5;--cyan:#0a7284;--btn:#0f6cbd;--on-btn:#ffffff;--glow:rgba(15,108,189,.13);--grid:rgba(30,80,140,.08);--warn:#8a5a00;--bad:#b42318}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+section[id]{scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
+.mono{font-family:"JetBrains Mono","Fira Code",ui-monospace,Consolas,monospace}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-weight:600;font-size:14px;min-height:42px;padding:0 18px;border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .2s,filter .2s;font-family:inherit}
+.btn-primary{background:var(--btn);color:var(--on-btn)}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-ghost{border-color:var(--line-strong);color:var(--fg);background:var(--surface)}
+.btn-ghost:hover{border-color:var(--accent)}
+.tag{display:inline-block;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12px;border:1px solid var(--line);background:var(--raised);color:var(--muted);border-radius:6px;padding:3px 8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:600;min-width:0}
+.logo b{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:8px;background:var(--btn);color:var(--on-btn);font-size:14px}
+.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-right{display:flex;gap:8px;align-items:center}
+.icon-btn{width:42px;padding:0}
+.hero{border-bottom:1px solid var(--line);background-image:radial-gradient(60% 55% at 78% 20%,var(--glow),transparent 70%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,44px 44px,44px 44px}
+.hero .wrap{padding-top:56px;padding-bottom:48px}
+.eyebrow{font-size:13px;color:var(--cyan)}
+h1{font-size:clamp(2rem,5.2vw,3.4rem);font-weight:800;margin-top:14px;max-width:18ch}
+.lede{margin-top:18px;max-width:46rem;font-size:1.1rem;color:var(--muted)}
+.role{margin-top:22px;display:inline-block;font-size:13px;border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:8px 12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;margin:32px 0 0;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.facts div{background:var(--surface);padding:16px 18px;min-width:0}
+.facts dt{font-size:12px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.facts dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.toc a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.toc a:hover{color:var(--fg);border-color:var(--accent)}
+.note{margin-top:20px;font-size:13px;color:var(--muted);max-width:46rem}
+main section{padding:64px 0}
+main section + section{border-top:1px solid var(--line)}
+main section.alt{background:var(--surface)}
+.head{max-width:44rem;margin-bottom:32px}
+.head h2{font-size:clamp(1.6rem,3.6vw,2.3rem);font-weight:700}
+.head p{margin-top:12px;color:var(--muted)}
+.cols{display:grid;gap:24px;grid-template-columns:1fr 1fr}
+.cols>*{min-width:0}
+.panel{padding:22px}
+.panel h3{font-size:1.05rem;font-weight:600;margin-bottom:12px}
+ul.ticks{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+ul.ticks li{position:relative;padding-left:22px;font-size:.95rem}
+ul.ticks li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.muted{color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.steps h3{font-size:1rem;font-weight:600}
+.steps p{font-size:.92rem;color:var(--muted);margin-top:2px}
+/* architecture */
+.arch{display:grid;gap:0;max-width:880px;margin:0 auto}
+.arch-sources{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.arch-sources>div,.arch-step{padding:14px 16px;text-align:center;font-weight:600;font-size:.95rem}
+.arch-sources span,.arch-step span{display:block;font-weight:400;font-size:.82rem;color:var(--muted);margin-top:2px}
+.arch-link{height:34px;position:relative;display:flex;justify-content:center}
+.arch-link::before{content:"";width:2px;background:var(--line-strong);height:100%}
+.arch-link::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--line-strong);border-bottom:0}
+.arch-step.final{border-color:var(--accent);background:var(--raised)}
+.arch-step small{display:block;margin-bottom:4px;font-size:11px;color:var(--cyan);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400}
+/* model svg */
+.figure{overflow-x:auto}
+.figure svg{display:block;width:100%;min-width:640px;height:auto}
+.box{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5}
+.box.key{stroke:var(--accent)}
+.box.fact{stroke:var(--cyan)}
+.t1{fill:var(--fg);font:600 14px Inter,"Segoe UI",sans-serif}
+.t2{fill:var(--muted);font:400 11.5px "JetBrains Mono",ui-monospace,monospace}
+.edge{stroke:var(--muted);stroke-width:1.5;fill:none}
+.card-n{fill:var(--cyan);font:700 12px "JetBrains Mono",ui-monospace,monospace}
+.caption{margin-top:12px;font-size:13px;color:var(--muted)}
+/* implementation */
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
+.grid2>*{min-width:0}
+.impl{padding:20px}
+.impl h3{font-size:1rem;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.impl h3 i{font-style:normal;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--cyan);flex:none}
+.impl p{margin-top:8px;font-size:.93rem;color:var(--muted)}
+/* mockup */
+.mock-wrap{border:1px dashed var(--line-strong);border-radius:12px;padding:14px;background:var(--surface)}
+.mock-label{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px}
+.mock-label strong{color:var(--warn)}
+.mock{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+.slicers{display:flex;flex-wrap:wrap;gap:8px}
+.slicers span{font-size:11.5px;border:1px solid var(--line-strong);border-radius:6px;padding:4px 10px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);min-width:0}
+.kpi small{font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.kpi i{display:block;height:20px;width:60%;border-radius:4px;background:var(--line-strong);margin-top:8px}
+.charts{display:grid;gap:10px;grid-template-columns:1.4fr 1fr}
+.charts>*{min-width:0}
+.chart{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface)}
+.chart small{font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.bars{display:flex;align-items:flex-end;gap:7px;height:110px;margin-top:10px}
+.bars i{flex:1;background:var(--accent);opacity:.8;border-radius:3px 3px 0 0}
+.rows{display:grid;gap:8px;margin-top:10px}
+.rows i{display:block;height:10px;border-radius:4px;background:var(--line-strong)}
+/* problem solution */
+.ps{display:grid;gap:12px}
+.ps-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ps-row>div{padding:16px 18px;min-width:0}
+.ps-row .p{border-left:3px solid var(--bad)}
+.ps-row .s{border-left:3px solid var(--cyan)}
+.ps-row small{display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--muted)}
+.ps-row p{font-size:.93rem}
+/* features + stack */
+.feat{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.feat div{padding:16px 18px;font-size:.95rem;font-weight:500}
+.feat div span{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:2px}
+.stack{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.stack div{padding:16px 18px}
+.stack b{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.95rem;color:var(--accent)}
+.stack span{font-size:.88rem;color:var(--muted)}
+.cta{text-align:center;padding:36px 20px}
+.cta h2{font-size:1.6rem}
+.cta p{margin:10px auto 0;max-width:34rem;color:var(--muted)}
+.cta .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:860px){
+  .cols,.grid2,.ps-row{grid-template-columns:1fr}
+  .arch-sources{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .charts{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .hide-s{display:none}
+  main section{padding:48px 0}
+  .hero .wrap{padding-top:36px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* bin count additions */
+.badge{display:inline-block;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid var(--line-strong);white-space:nowrap;vertical-align:middle}
+.badge.ok{color:var(--cyan);border-color:var(--cyan)}
+.badge.plan{color:var(--warn);border-color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:18px;font-size:13px;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:28px}
+.flow .node{flex:1 1 140px;min-width:0;padding:12px 14px;text-align:center;font-weight:600;font-size:.92rem;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px}
+.flow .node span{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}
+.flow .sep{align-self:center;color:var(--accent);font-family:"JetBrains Mono",ui-monospace,monospace}
+.lane-title{font-size:11px;color:var(--cyan);font-family:"JetBrains Mono",ui-monospace,monospace;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+.arch2{max-width:920px;margin:0 auto;display:grid}
+.arch2 .arch-step{background:var(--surface)}
+.arch2 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.arch2 .two>*{min-width:0}
+.lane{padding:14px 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface)}
+.lane.alt2{border-color:var(--cyan)}
+.lane ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.lane li{font-size:12px;font-family:"JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--raised);border-radius:6px;padding:3px 8px;color:var(--muted)}
+.lane p{font-size:.85rem;color:var(--muted);margin-top:8px}
+.arch2 .arch-link{margin:0}
+.arch-note{font-size:12.5px;color:var(--muted);text-align:center;margin:10px auto 0;max-width:46rem}
+.sync-ps{margin-bottom:12px}
+pre.code{margin:14px 0 0;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow-x:auto;font:400 12.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--fg)}
+pre.code .c{color:var(--muted)}
+.dev{border:1px solid var(--line-strong);border-radius:14px;background:var(--bg);padding:12px;display:grid;gap:10px}
+.dev-top{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--muted);flex-wrap:wrap}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters span{font-size:11px;border:1px solid var(--line-strong);border-radius:6px;padding:3px 9px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.tbl{display:grid;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12.5px;background:var(--surface)}
+.tbl .r{display:grid;grid-template-columns:1.1fr 1fr .8fr .8fr .7fr .9fr;gap:6px;padding:8px 10px;border-top:1px solid var(--line);align-items:center;min-width:0}
+.tbl .r:first-child{border-top:0;background:var(--raised);color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px}
+.tbl .r span{min-width:0;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;border:1px solid var(--line-strong)}
+.pill.g{color:var(--cyan);border-color:var(--cyan)}
+.pill.b{color:var(--bad);border-color:var(--bad)}
+.pill.w{color:var(--warn);border-color:var(--warn)}
+.life{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:13px}
+.life .pill{font-size:12px;padding:3px 10px}
+.life .a{color:var(--accent)}
+.mock-grid{display:grid;gap:16px;grid-template-columns:1.3fr 1fr}
+.mock-grid>*{min-width:0}
+.fcard{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;display:grid;gap:6px}
+.fcard .top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
+.fcard i{display:block;height:8px;border-radius:4px;background:var(--line-strong)}
+.fcard small{font-size:11px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (max-width:860px){
+  .arch2 .two,.mock-grid{grid-template-columns:1fr}
+  .flow .sep{display:none}
+}
+@media (max-width:520px){
+  .tbl .r{grid-template-columns:1fr 1fr;row-gap:2px}
+  .tbl .r:first-child{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Aadesh Banode, back to portfolio"><b class="mono">AB</b><span>Aadesh Banode</span></a>
+    <div class="bar-right">
+      <a class="btn btn-ghost" href="./#projects">&larr;<span class="hide-s">&nbsp;All projects</span></a>
+      <button type="button" id="theme" class="btn btn-ghost icon-btn" aria-label="Switch to light mode">
+        <svg id="theme-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow mono">Case study &middot; Beverage manufacturing</p>
+    <h1>Bin Count &amp; Warehouse Inventory Management Solution</h1>
+    <p class="lede">Power Platform-based inventory counting, discrepancy management and warehouse findings automation for a US-based beverage manufacturing company.</p>
+    <p class="role mono">Power Platform Developer &nbsp;/&nbsp; Software Developer</p>
+    <dl class="facts">
+      <div><dt>Industry</dt><dd>Beverage manufacturing</dd></div>
+      <div><dt>Client</dt><dd>US-based beverage manufacturing company</dd></div>
+      <div><dt>Operating areas</dt><dd>Minnesota, Texas and North Carolina</dd></div>
+      <div><dt>Delivered at</dt><dd>Masycoda Solutions Pvt. Ltd.</dd></div>
+    </dl>
+    <div class="tags" style="margin-top:20px">
+      <span class="tag">Power Apps Canvas</span><span class="tag">Power Fx</span><span class="tag">Power Automate</span><span class="tag">SQL Server</span><span class="tag">SharePoint Online</span><span class="tag">SharePoint REST API</span><span class="tag">Power BI</span><span class="tag">Power Query</span><span class="tag">DAX</span>
+    </div>
+    <div class="flow" role="img" aria-label="Workflow: SQL Server, then Power Automate, then SharePoint Online, then Power Apps, then Power BI.">
+      <div class="node">SQL Server<span>Bin-count source</span></div><div class="sep" aria-hidden="true">&rarr;</div>
+      <div class="node">Power Automate<span>Scheduled sync</span></div><div class="sep" aria-hidden="true">&rarr;</div>
+      <div class="node">SharePoint Online<span>Operational store</span></div><div class="sep" aria-hidden="true">&rarr;</div>
+      <div class="node">Power Apps<span>Warehouse users</span></div><div class="sep" aria-hidden="true">&rarr;</div>
+      <div class="node">Power BI<span>Reporting</span></div>
+    </div>
+    <nav class="toc" aria-label="On this page">
+      <a href="#overview">Overview</a><a href="#challenge">Challenge</a><a href="#architecture">Architecture</a><a href="#bincount">Bin Count</a><a href="#findings">Findings &amp; Actions</a><a href="#powerapps">Power Apps</a><a href="#integration">SQL to SharePoint</a><a href="#rest">REST API</a><a href="#powerbi">Power BI</a><a href="#troubleshooting">Challenges</a><a href="#contribution">My contribution</a><a href="#stack">Stack</a><a href="#value">Value</a>
+    </nav>
+    <p class="note">Client name, internal list and flow names, links, user details, warehouse and bin identifiers and inventory data are withheld. All data shown in the mockups is synthetic and the mockups are recreated illustrations, not client screenshots.</p>
+    <p class="legend"><span><span class="badge ok">Implemented</span> built and used in the project</span><span><span class="badge plan">Approach designed</span> designed or discussed, final deployment still to be confirmed</span></p>
+  </div>
+</div>
+
+<main>
+  <section id="overview">
+    <div class="wrap">
+      <div class="head"><h2>Project overview</h2><p>A warehouse inventory solution on Microsoft Power Platform. It helps warehouse employees record physical bin counts, compare them with system quantities, log inventory findings and track the corrective actions.</p></div>
+      <div class="cols">
+        <div class="card panel">
+          <h3>What the solution covers</h3>
+          <ul class="ticks">
+            <li><b>Bin Count Management:</b> capture physical counts and monitor them against system inventory</li>
+            <li><b>Warehouse Findings &amp; Actions:</b> record inventory issues, assign an opportunity and follow the action through its lifecycle</li>
+            <li><b>Three operating areas:</b> separate Minnesota, Texas and North Carolina implementations</li>
+            <li><b>Reporting:</b> Power BI reports for bin-count performance and warehouse findings</li>
+          </ul>
+        </div>
+        <div class="card panel">
+          <h3>Built with</h3>
+          <p class="muted">Power Apps Canvas Apps, Power Fx, SharePoint Online, Power Automate, SQL Server, the SharePoint REST API, Power BI, Power Query and DAX.</p>
+          <h3 style="margin-top:22px">Where I worked</h3>
+          <p class="muted">Across application development, SQL Server to SharePoint integration, Power BI reporting and production troubleshooting. Details are in <a href="#contribution" style="color:var(--accent)">My contribution</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="challenge" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Business challenge</h2><p>Counting inventory is simple. Keeping counts, discrepancies and follow-up actions consistent across several locations is not.</p></div>
+      <div class="feat">
+        <div class="card">Physical versus system counts<span>Users needed to see where the two disagreed, bin by bin.</span></div>
+        <div class="card">Source data in SQL Server<span>Bin-count data had to reach SharePoint on a schedule and stay aligned.</span></div>
+        <div class="card">Three operating areas<span>Minnesota, Texas and North Carolina each needed their own lists and app behaviour.</span></div>
+        <div class="card">Findings that need follow-up<span>Issues had to be recorded, assigned an opportunity and tracked until closed.</span></div>
+        <div class="card">Controlled access<span>Who could open Bin Count or WH Inventory had to be easy to change without editing formulas.</span></div>
+        <div class="card">Reliable scheduled processing<span>Timing, time zones and repeat runs could create duplicate or missing records.</span></div>
+        <div class="card">Reporting across two sources<span>Bin counts and findings had to be analysed together, including findings with no matching count.</span></div>
+        <div class="card">Messy multi-value data<span>Some findings held several opportunities in one field.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="wrap">
+      <div class="head"><h2>Solution architecture</h2><p>SQL Server feeds SharePoint through a scheduled flow. Power Apps and Power BI both work from the SharePoint data. Findings &amp; Actions runs as its own functional area with its own lists.</p></div>
+      <div class="arch2" role="group" aria-label="Architecture diagram, described in the text below.">
+        <div class="card arch-step"><small>SOURCE</small>SQL Server<span>Source of bin-count data</span></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step"><small>INTEGRATION</small>Power Automate scheduled flow<span>Hourly recurrence &middot; Sunday-specific record creation &middot; Eastern Time logic</span></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step"><small>API</small>HTTP Request action &rarr; SharePoint REST API<span>Create and update SharePoint items</span></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step final"><small>OPERATIONAL DATA STORE</small>SharePoint Online</div>
+        <div style="height:14px"></div>
+        <div class="two">
+          <div class="lane">
+            <div class="lane-title">Bin Count lists</div>
+            <ul><li>MN</li><li>TX</li><li>NC</li></ul>
+            <p>Filled and kept current by the scheduled sync. Physical counts are recorded here from the app.</p>
+          </div>
+          <div class="lane alt2">
+            <div class="lane-title">Findings &amp; Actions lists</div>
+            <ul><li>MN</li><li>TX</li><li>NC</li></ul>
+            <p>Written by users through the app. Not part of the SQL sync.</p>
+          </div>
+        </div>
+        <div class="lane" style="margin-top:14px"><div class="lane-title">Configuration list</div><p style="margin-top:0">A separate list holds the central button-access settings read by the apps.</p></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step"><small>USER INTERFACE</small>Power Apps Canvas Apps<span>Bin Count screens &middot; Findings &amp; Actions screens &middot; one app per operating area</span></div>
+        <div class="arch-link"></div>
+        <div class="card arch-step final"><small>REPORTING</small>Power BI<span>Bin Count reporting &middot; Findings &amp; Actions reporting &middot; Power Query + DAX</span></div>
+      </div>
+      <p class="arch-note">Power BI reads the SharePoint lists. The SQL Server connection belongs to the Power Automate flow, so the reports are not shown as connected to SQL Server directly.</p>
+    </div>
+  </section>
+
+  <section id="bincount" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Bin Count Management</h2><p>Warehouse users review bin-level inventory, record what they physically counted and see the difference straight away. <span class="badge ok">Implemented</span></p></div>
+      <div class="cols">
+        <div class="card panel">
+          <h3>What users can do</h3>
+          <ul class="ticks">
+            <li>See Warehouse, Bin Location, System Count, Physical Count and Status for each bin</li>
+            <li>Search and filter by warehouse, status and week, and sort bins</li>
+            <li>Record the physical count</li>
+            <li>Work from separate bin-count lists for MN, TX and NC</li>
+          </ul>
+        </div>
+        <div class="card panel">
+          <h3>Variance and status</h3>
+          <p class="muted">The key business calculation is the difference between the two counts.</p>
+          <pre class="code"><span class="c">// variance</span>
+Variance = Physical Count - System Count</pre>
+          <p class="muted" style="margin-top:12px">The Texas status options are <b>Correct</b>, <b>Incorrect</b> and <b>Live Bin</b>. Physical and System Count can be edited only when the status is Incorrect.</p>
+        </div>
+      </div>
+
+      <div class="mock-wrap" style="margin-top:28px">
+        <div class="mock-label"><span><strong>ILLUSTRATIVE MOCKUP</strong> &middot; Recreated screen with synthetic data</span><span class="muted">Not a client screenshot</span></div>
+        <div class="dev" role="img" aria-label="Illustrative mockup of a bin count screen with filters and a table of synthetic bins showing system count, physical count, variance and status.">
+          <div class="dev-top"><span>Bin Count &middot; TX</span><span>Synthetic data</span></div>
+          <div class="filters"><span>Warehouse &#9662;</span><span>Status &#9662;</span><span>Week &#9662;</span><span>Search bin</span></div>
+          <div class="tbl">
+            <div class="r"><span>Bin</span><span>Warehouse</span><span>System</span><span>Physical</span><span>Var.</span><span>Status</span></div>
+            <div class="r"><span>BIN-0001</span><span>WH-A</span><span>120</span><span>120</span><span>0</span><span><span class="pill g">Correct</span></span></div>
+            <div class="r"><span>BIN-0002</span><span>WH-A</span><span>80</span><span>77</span><span>-3</span><span><span class="pill b">Incorrect</span></span></div>
+            <div class="r"><span>BIN-0003</span><span>WH-B</span><span>45</span><span>45</span><span>0</span><span><span class="pill g">Correct</span></span></div>
+            <div class="r"><span>BIN-0004</span><span>WH-B</span><span>60</span><span>&ndash;</span><span>&ndash;</span><span><span class="pill w">Live Bin</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="findings">
+    <div class="wrap">
+      <div class="head"><h2>Warehouse Findings &amp; Actions Management</h2><p>A second functional area for recording inventory issues and following the corrective action to completion.</p></div>
+      <div class="cols">
+        <div class="card panel">
+          <h3>Capabilities <span class="badge ok">Implemented</span></h3>
+          <ul class="ticks">
+            <li>Create findings with Warehouse, Bin Location, Opportunity, Description and Priority</li>
+            <li>Review and edit existing findings</li>
+            <li>Track status and capture completion details</li>
+            <li>Filter by date, warehouse, bin and status</li>
+            <li>Gallery sorted by created date, newest first</li>
+          </ul>
+        </div>
+        <div class="card panel">
+          <h3>Opportunity and validation rules</h3>
+          <ul class="ticks">
+            <li>A bin with a non-zero variance defaults to the <b>Bin Count Discrepancy</b> opportunity</li>
+            <li>With zero variance another opportunity can be chosen</li>
+            <li>Choosing <b>Other</b> requires a description</li>
+            <li>New findings start as <b>Open</b></li>
+            <li>Closed records are excluded from the main findings gallery</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card panel" style="margin-top:24px">
+        <h3>Finding lifecycle</h3>
+        <div class="life" aria-label="Bin Count Discrepancy lifecycle: Open, Complete, Closed"><b>Bin Count Discrepancy</b><span class="pill w">Open</span><span class="a" aria-hidden="true">&rarr;</span><span class="pill g">Complete</span><span class="a" aria-hidden="true">&rarr;</span><span class="pill">Closed</span></div>
+        <div class="life" aria-label="Other opportunities lifecycle: Open, Closed"><b>Other opportunities</b><span class="pill w">Open</span><span class="a" aria-hidden="true">&rarr;</span><span class="pill">Closed</span></div>
+        <p class="muted" style="margin-top:14px;font-size:.93rem">Moving a finding to Complete records <b>Completed On</b> and <b>Completed By</b>.</p>
+        <p class="muted" style="margin-top:10px;font-size:.93rem"><span class="badge plan">Approach designed</span> Reopening a finding, which returns it to Open and clears the completion details, was designed and discussed. Its final deployed behaviour is not claimed here.</p>
+      </div>
+
+      <div class="mock-wrap" style="margin-top:28px">
+        <div class="mock-label"><span><strong>ILLUSTRATIVE MOCKUP</strong> &middot; Recreated screen with synthetic data</span><span class="muted">Not a client screenshot</span></div>
+        <div class="dev" role="img" aria-label="Illustrative mockup of a findings gallery with filters and three synthetic finding cards with status labels.">
+          <div class="dev-top"><span>Findings &amp; Actions &middot; TX</span><span>Synthetic data</span></div>
+          <div class="filters"><span>From date</span><span>To date</span><span>Status &#9662;</span><span>Warehouse &#9662;</span><span>Bin location &#9662;</span></div>
+          <div class="fcard"><div class="top"><b>Bin Count Discrepancy</b><span class="pill w">Open</span></div><small>WH-A &middot; BIN-0002 &middot; Priority: High</small><i style="width:85%"></i><i style="width:55%"></i></div>
+          <div class="fcard"><div class="top"><b>Bin Count Discrepancy</b><span class="pill g">Complete</span></div><small>WH-B &middot; BIN-0007 &middot; Completed On / Completed By recorded</small><i style="width:70%"></i></div>
+          <div class="fcard"><div class="top"><b>Other</b><span class="pill w">Open</span></div><small>WH-A &middot; BIN-0011 &middot; Description required</small><i style="width:78%"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="powerapps" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Power Apps implementation</h2><p>Canvas Apps give warehouse users the screens, forms and controls for both functional areas, built around the needs of each operating area.</p></div>
+      <div class="grid2">
+        <div class="card impl"><h3><i>01</i><span>State-specific applications <span class="badge ok">Implemented</span></span></h3><p>Separate app behaviour and data sources for Minnesota, Texas and North Carolina, each with its own Bin Count and Findings &amp; Actions lists.</p></div>
+        <div class="card impl"><h3><i>02</i><span>Screens and forms <span class="badge ok">Implemented</span></span></h3><p>Bin Count screens, Warehouse Inventory screens, findings galleries, record detail panels, and new and edit forms with Description, Priority, Bin Location, Opportunity, Warehouse, Status and completion controls.</p></div>
+        <div class="card impl"><h3><i>03</i><span>Physical versus system validation <span class="badge ok">Implemented</span></span></h3><p>Variance is calculated from the two counts. Status and variance drive which fields can be edited and which opportunity is offered.</p></div>
+        <div class="card impl"><h3><i>04</i><span>Search, filter and sort <span class="badge ok">Implemented</span></span></h3><p>Filters for date range, status, warehouse and bin location, plus search and week filters on the Bin Count side, and a newest-first findings gallery.</p></div>
+        <div class="card impl"><h3><i>05</i><span>Completion tracking <span class="badge ok">Implemented</span></span></h3><p>Completed On and Completed By are captured when a finding moves to Complete, and the application logic was later updated to handle completion information correctly.</p></div>
+        <div class="card impl"><h3><i>06</i><span>Centralised button access <span class="badge ok">Implemented</span></span></h3><p>A SharePoint configuration list, read through Power Fx, decides which users see the Bin Count and WH Inventory buttons for each state.</p></div>
+      </div>
+
+      <div class="card panel" style="margin-top:24px">
+        <h3>Centralised access management</h3>
+        <p class="muted">One configuration list drives button visibility. Each row holds a state (MN, TX or NC), a button (Bin Count or WH Inventory), the authorised users, and an active flag. The app loads the list into a collection and checks the signed-in user against it, so adding or removing someone is a list edit, not a formula change.</p>
+        <pre class="code"><span class="c">// simplified, with generic names</span>
+CountIf(
+  Filter(colAccessConfig, Button.Value = "Bin Count" &amp;&amp; State.Value = "MN"),
+  CountIf('Authorized Users', Lower(Email) = Lower(User().Email)) &gt; 0
+) &gt; 0</pre>
+        <p class="muted" style="margin-top:12px">I tested it with separate user accounts and a duplicate app, comparing what each account saw with the configuration. This controls <b>which buttons the app shows</b>. It does not enforce SharePoint list-level security.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="integration">
+    <div class="wrap">
+      <div class="head"><h2>SQL Server&ndash;SharePoint integration with Power Automate</h2><p>A scheduled flow keeps the SharePoint Bin Count lists aligned with SQL Server. <span class="badge ok">Implemented</span></p></div>
+      <ol class="steps">
+        <li><div><h3>Hourly schedule</h3><p>A recurrence trigger runs the flow every hour.</p></div></li>
+        <li><div><h3>Retrieve and process</h3><p>The flow reads the relevant bin-count data from SQL Server and works out which operation each record needs.</p></div></li>
+        <li><div><h3>Sunday record creation</h3><p>A Sunday-specific condition creates the required bin-count records for the week.</p></div></li>
+        <li><div><h3>Hourly updates</h3><p>On every run, existing SharePoint records are updated so their values stay in line with SQL Server.</p></div></li>
+        <li><div><h3>Eastern Time logic</h3><p>The business schedule is defined in Eastern Time, so the flow converts the current UTC time to Eastern Time before evaluating conditions.</p></div></li>
+      </ol>
+      <div class="card panel" style="margin-top:28px">
+        <h3>Comparing SQL Server and SharePoint (Minnesota)</h3>
+        <p class="muted">A comparison process matched records on a <b>Bin + Warehouse</b> key. It identified differences in System Count, kept the matching SharePoint item ID and prepared updates only for records whose values had changed. Processing more than 3,000 records in under five minutes was set as a <b>performance target</b>. It is not presented as a measured result.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rest" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>SharePoint REST API integration</h2><p>The flow writes to SharePoint through an HTTP Request action that calls the SharePoint REST API. <span class="badge ok">Implemented</span></p></div>
+      <div class="cols">
+        <div class="card panel">
+          <h3>Logical flow</h3>
+          <div class="life" style="margin-top:0"><span class="pill">SQL Server</span><span class="a" aria-hidden="true">&rarr;</span><span class="pill">Scheduled flow</span><span class="a" aria-hidden="true">&rarr;</span><span class="pill">Process records</span><span class="a" aria-hidden="true">&rarr;</span><span class="pill">HTTP Request</span><span class="a" aria-hidden="true">&rarr;</span><span class="pill">SharePoint REST API</span><span class="a" aria-hidden="true">&rarr;</span><span class="pill">Create / update items</span></div>
+          <p class="muted" style="margin-top:14px">Using the REST API gives the flow direct, programmatic control over how SharePoint items are created and updated as part of the sync.</p>
+        </div>
+        <div class="card panel">
+          <h3>Intentionally not published</h3>
+          <p class="muted">The endpoints, request bodies, headers and authentication settings come from a client environment, so they are not shown on this page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="powerbi">
+    <div class="wrap">
+      <div class="head"><h2>Power BI reporting &amp; analytics</h2><p>Two reporting areas, Bin Count and Findings &amp; Actions, built on the state-specific SharePoint data.</p></div>
+      <div class="grid2">
+        <div class="card impl"><h3><i>01</i><span>Bin Count reporting <span class="badge ok">Implemented</span></span></h3><p>Bin, location, warehouse, system and physical count, status and week. Users can filter by week and status, locate and sort bins, and compare counts.</p></div>
+        <div class="card impl"><h3><i>02</i><span>Findings &amp; Actions reporting <span class="badge ok">Implemented</span></span></h3><p>Analysis by warehouse, bin, date, status and opportunity, and monitoring of the finding lifecycle including completion details.</p></div>
+        <div class="card impl"><h3><i>03</i><span>Power Query: multiple opportunities <span class="badge ok">Implemented</span></span></h3><p>The Opportunity field could hold several comma-separated values. I split it, trimmed and cleaned each value, removed duplicate ID and Opportunity combinations and sorted by ID. A case-sensitive column reference was also corrected.</p></div>
+        <div class="card impl"><h3><i>04</i><span>DAX: duplicate bins <span class="badge ok">Implemented</span></span></h3><p>A measure counts a bin as duplicated when it appears more than once in the selected week, whatever the statuses of those records. The documented example used a fixed week, so the final production measure is not shown.</p></div>
+        <div class="card impl"><h3><i>05</i><span>Unique-bin dimension <span class="badge plan">Approach designed</span></span></h3><p>A dimension built from distinct non-blank Bin and Bin Location values, related one-to-many to both the count and findings tables with single-direction filtering, so a bin that exists in only one source is not lost.</p></div>
+        <div class="card impl"><h3><i>06</i><span>Records without a Bin Count ID <span class="badge plan">Approach designed</span></span></h3><p>Findings with no matching Bin Count ID had to stay visible. The model separates the idea of a bin from an individual count record to allow that.</p></div>
+        <div class="card impl"><h3><i>07</i><span>Closed findings and distinct bins <span class="badge ok">Implemented</span></span></h3><p>Two different measures: the number of Closed records, and the number of distinct bins behind Closed records, excluding blank Bin Count IDs. They answer different questions.</p></div>
+      </div>
+      <div class="mock-wrap" style="margin-top:28px">
+        <div class="mock-label"><span><strong>ILLUSTRATIVE MOCKUP</strong> &middot; Layout only, no data or values</span><span class="muted">Not a client screenshot</span></div>
+        <div class="mock" role="img" aria-label="Illustrative mockup of a Power BI report with slicers, tiles and charts, using placeholder shapes instead of data.">
+          <div class="slicers"><span>Week</span><span>Status</span><span>Warehouse</span><span>State</span></div>
+          <div class="kpis"><div class="kpi"><small>Bin counts</small><i></i></div><div class="kpi"><small>Duplicate bins</small><i></i></div><div class="kpi"><small>Open findings</small><i></i></div><div class="kpi"><small>Closed findings</small><i></i></div></div>
+          <div class="charts">
+            <div class="chart"><small>Findings by status</small><div class="bars" aria-hidden="true"><i style="height:70%"></i><i style="height:45%"></i><i style="height:85%"></i><i style="height:35%"></i><i style="height:60%"></i><i style="height:50%"></i></div></div>
+            <div class="chart"><small>Findings by warehouse</small><div class="rows" aria-hidden="true"><i style="width:90%"></i><i style="width:72%"></i><i style="width:58%"></i><i style="width:40%"></i><i style="width:28%"></i></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">The report connection settings, refresh schedule, page names and workspace are client-specific and are not described here.</p>
+    </div>
+  </section>
+
+  <section id="troubleshooting" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Technical challenges &amp; solutions</h2><p>Much of the real work was finding out why scheduled and synchronised data behaved differently from what was expected.</p></div>
+      <div class="ps">
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Duplicate Sunday records in one list. The flow was meant to run around 7:00 AM Eastern Time but sometimes ran at about 6:59 AM, so the condition allowed both the 06 and 07 hours.</p></div><div class="card s"><small>Solution <span class="badge plan">Approach designed</span></small><p>I traced the duplicates to several hourly runs satisfying that condition. The fix is a record-existence check, for example by week, before a Sunday record is created.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Schedule conditions based on UTC, while the business works in Eastern Time.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Converted the current time to Eastern Time and compared it as a number inside the flow conditions.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>SQL Server and SharePoint values drifting apart.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Matched records on Bin + Warehouse, compared System Count, kept the SharePoint item ID and updated only the records that differed.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Button access managed through hardcoded user lists.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Moved access into a central SharePoint configuration list read dynamically through Power Fx.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Several opportunities stored in one field, breaking reporting.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Split, trimmed, cleaned and de-duplicated the values in Power Query.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Bins missing from visuals when findings had no Bin Count ID.</p></div><div class="card s"><small>Solution <span class="badge plan">Approach designed</span></small><p>Designed a unique-bin dimension and one-to-many relationships so those bins stay visible.</p></div></div>
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>North Carolina records with missing completion details.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Investigated the history through SharePoint version history, corrected the 11 affected records and updated the application logic to handle completion information correctly.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contribution">
+    <div class="wrap">
+      <div class="head"><h2>My responsibilities and contributions</h2><p>I contributed across the whole solution, from the app to the integration to the reports.</p></div>
+      <div class="cols">
+        <div class="card panel"><h3>Application development</h3><ul class="ticks">
+          <li>Power Apps Canvas Apps for Bin Count and Findings &amp; Actions</li>
+          <li>Power Fx validation, filtering and access visibility</li>
+          <li>Centralised button access through a SharePoint configuration list</li>
+          <li>Finding lifecycle and completion handling</li>
+        </ul></div>
+        <div class="card panel"><h3>Integration and data</h3><ul class="ticks">
+          <li>Scheduled SQL Server to SharePoint synchronisation in Power Automate</li>
+          <li>SharePoint REST API calls through HTTP Request actions</li>
+          <li>UTC to Eastern Time handling</li>
+          <li>Bin + Warehouse comparison and update logic</li>
+        </ul></div>
+        <div class="card panel"><h3>Reporting</h3><ul class="ticks">
+          <li>Bin Count and Findings &amp; Actions reports in Power BI</li>
+          <li>Power Query clean-up of multi-value fields</li>
+          <li>DAX for duplicate-bin analysis and closed-finding measures</li>
+          <li>Relationship modelling for bins and findings</li>
+        </ul></div>
+        <div class="card panel"><h3>Troubleshooting</h3><ul class="ticks">
+          <li>Duplicate records from scheduled execution</li>
+          <li>Data-quality and synchronisation issues</li>
+          <li>North Carolina completion records and version history</li>
+          <li>Application logic corrections</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Technology stack</h2><p>Only the technologies used in this project.</p></div>
+      <div class="stack">
+        <div class="card"><b>Power Apps</b><span>Canvas Apps for the warehouse user interface</span></div>
+        <div class="card"><b>Power Fx</b><span>Logic, validation, filtering and access visibility</span></div>
+        <div class="card"><b>Power Automate</b><span>Scheduled synchronisation and notifications</span></div>
+        <div class="card"><b>SQL Server</b><span>Source of bin-count data</span></div>
+        <div class="card"><b>SharePoint Online</b><span>Operational data and configuration</span></div>
+        <div class="card"><b>SharePoint REST API</b><span>Item operations through HTTP Request</span></div>
+        <div class="card"><b>Power BI</b><span>Reporting and analysis</span></div>
+        <div class="card"><b>Power Query</b><span>Data preparation</span></div>
+        <div class="card"><b>DAX</b><span>Measures and calculated tables</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="value">
+    <div class="wrap">
+      <div class="head"><h2>Business value and outcomes</h2><p>What the solution gives the business. No savings or performance figures are claimed.</p></div>
+      <div class="cols">
+        <div class="card panel"><ul class="ticks">
+          <li>One place for warehouse users to record physical counts and see variance against system counts</li>
+          <li>Inventory issues captured as findings with an opportunity, a status and completion details</li>
+          <li>A consistent lifecycle for every finding</li>
+        </ul></div>
+        <div class="card panel"><ul class="ticks">
+          <li>SharePoint data kept aligned with SQL Server on a schedule</li>
+          <li>Button access that administrators change in a list, not in formulas</li>
+          <li>Power BI visibility into bin counts and findings across the operating areas</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="card cta">
+        <h2>Need a Power Platform solution built end to end?</h2>
+        <p>I build Power Apps, automate the data behind them and report on the results.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="./#contact">Get in touch</a>
+          <a class="btn btn-ghost" href="./Aadesh_Banode_Resume.pdf" download="Aadesh_Banode_Resume.pdf">Download resume</a>
+          <a class="btn btn-ghost" href="./operating-los-case-study.html">Operating LOS case study</a>
+          <a class="btn btn-ghost" href="./#projects">More projects</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Aadesh Banode. Power Platform and Power BI Developer, Nagpur, India.</span>
+    <a href="#top" id="top-link">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("theme"), icon = document.getElementById("theme-icon");
+  var sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var moon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+  function paint() {
+    var dark = root.getAttribute("data-theme") !== "light";
+    icon.innerHTML = dark ? sun : moon;
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  btn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("portfolio-theme", next); } catch (e) {}
+    paint();
+  });
+  document.getElementById("top-link").addEventListener("click", function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

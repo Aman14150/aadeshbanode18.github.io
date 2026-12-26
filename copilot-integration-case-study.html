@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Enterprise Copilot PCF Integration Case Study | Aadesh Banode</title>
+<meta name="description" content="Case study by Aadesh Banode, Power Platform Developer: a reusable custom PCF control built with React and TypeScript that embeds a Microsoft Copilot Studio agent in three Power Apps Canvas Apps, with Microsoft Entra ID and MSAL authentication.">
+<meta name="keywords" content="Aadesh Banode, Power Platform Developer, Power Apps Developer, PCF Developer, Power Apps Component Framework, React, TypeScript, Microsoft Copilot Studio, Microsoft Entra ID, MSAL, enterprise Power Platform development">
+<link rel="canonical" href="https://aadeshbanode18.github.io/copilot-integration-case-study.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Enterprise Copilot PCF Integration Case Study | Aadesh Banode">
+<meta property="og:description" content="A reusable React and TypeScript PCF control that brings a Copilot Studio agent, MSAL authentication and file attachments into three enterprise Canvas Apps.">
+<meta property="og:url" content="https://aadeshbanode18.github.io/copilot-integration-case-study.html">
+<meta property="og:image" content="https://aadeshbanode18.github.io/photo.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231274d6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='white'%3EAB%3C/text%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("portfolio-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#090e16;--surface:#0f1724;--raised:#15202f;--line:#213047;--line-strong:#34496a;
+--fg:#e8eef8;--muted:#98a9c2;--accent:#4aa8ff;--cyan:#4fd8e6;--btn:#1274d6;--on-btn:#ffffff;--glow:rgba(40,130,230,.20);--grid:rgba(130,170,220,.075);--warn:#f2c15c;--bad:#ff8a80}
+:root[data-theme="light"]{color-scheme:light;--bg:#f5f8fc;--surface:#ffffff;--raised:#edf3fa;--line:#d8e2ee;--line-strong:#aebfd6;
+--fg:#0d1828;--muted:#4b5d77;--accent:#0b66b5;--cyan:#0a7284;--btn:#0f6cbd;--on-btn:#ffffff;--glow:rgba(15,108,189,.13);--grid:rgba(30,80,140,.08);--warn:#8a5a00;--bad:#b42318}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+section[id]{scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
+.mono{font-family:"JetBrains Mono","Fira Code",ui-monospace,Consolas,monospace}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-weight:600;font-size:14px;min-height:42px;padding:0 18px;border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .2s,filter .2s;font-family:inherit}
+.btn-primary{background:var(--btn);color:var(--on-btn)}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-ghost{border-color:var(--line-strong);color:var(--fg);background:var(--surface)}
+.btn-ghost:hover{border-color:var(--accent)}
+.tag{display:inline-block;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12px;border:1px solid var(--line);background:var(--raised);color:var(--muted);border-radius:6px;padding:3px 8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:600;min-width:0}
+.logo b{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:8px;background:var(--btn);color:var(--on-btn);font-size:14px}
+.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-right{display:flex;gap:8px;align-items:center}
+.icon-btn{width:42px;padding:0}
+.hero{border-bottom:1px solid var(--line);background-image:radial-gradient(60% 55% at 78% 20%,var(--glow),transparent 70%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,44px 44px,44px 44px}
+.hero .wrap{padding-top:56px;padding-bottom:48px}
+.eyebrow{font-size:13px;color:var(--cyan)}
+h1{font-size:clamp(2rem,5.2vw,3.4rem);font-weight:800;margin-top:14px;max-width:18ch}
+.lede{margin-top:18px;max-width:46rem;font-size:1.1rem;color:var(--muted)}
+.role{margin-top:22px;display:inline-block;font-size:13px;border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:8px 12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;margin:32px 0 0;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.facts div{background:var(--surface);padding:16px 18px;min-width:0}
+.facts dt{font-size:12px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.facts dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.toc a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.toc a:hover{color:var(--fg);border-color:var(--accent)}
+.note{margin-top:20px;font-size:13px;color:var(--muted);max-width:46rem}
+main section{padding:64px 0}
+main section + section{border-top:1px solid var(--line)}
+main section.alt{background:var(--surface)}
+.head{max-width:44rem;margin-bottom:32px}
+.head h2{font-size:clamp(1.6rem,3.6vw,2.3rem);font-weight:700}
+.head p{margin-top:12px;color:var(--muted)}
+.cols{display:grid;gap:24px;grid-template-columns:1fr 1fr}
+.cols>*{min-width:0}
+.panel{padding:22px}
+.panel h3{font-size:1.05rem;font-weight:600;margin-bottom:12px}
+ul.ticks{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+ul.ticks li{position:relative;padding-left:22px;font-size:.95rem}
+ul.ticks li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.muted{color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.steps h3{font-size:1rem;font-weight:600}
+.steps p{font-size:.92rem;color:var(--muted);margin-top:2px}
+/* architecture */
+.arch{display:grid;gap:0;max-width:880px;margin:0 auto}
+.arch-sources{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.arch-sources>div,.arch-step{padding:14px 16px;text-align:center;font-weight:600;font-size:.95rem}
+.arch-sources span,.arch-step span{display:block;font-weight:400;font-size:.82rem;color:var(--muted);margin-top:2px}
+.arch-link{height:34px;position:relative;display:flex;justify-content:center}
+.arch-link::before{content:"";width:2px;background:var(--line-strong);height:100%}
+.arch-link::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--line-strong);border-bottom:0}
+.arch-step.final{border-color:var(--accent);background:var(--raised)}
+.arch-step small{display:block;margin-bottom:4px;font-size:11px;color:var(--cyan);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400}
+/* model svg */
+.figure{overflow-x:auto}
+.figure svg{display:block;width:100%;min-width:640px;height:auto}
+.box{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5}
+.box.key{stroke:var(--accent)}
+.box.fact{stroke:var(--cyan)}
+.t1{fill:var(--fg);font:600 14px Inter,"Segoe UI",sans-serif}
+.t2{fill:var(--muted);font:400 11.5px "JetBrains Mono",ui-monospace,monospace}
+.edge{stroke:var(--muted);stroke-width:1.5;fill:none}
+.card-n{fill:var(--cyan);font:700 12px "JetBrains Mono",ui-monospace,monospace}
+.caption{margin-top:12px;font-size:13px;color:var(--muted)}
+/* implementation */
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
+.grid2>*{min-width:0}
+.impl{padding:20px}
+.impl h3{font-size:1rem;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.impl h3 i{font-style:normal;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--cyan);flex:none}
+.impl p{margin-top:8px;font-size:.93rem;color:var(--muted)}
+/* mockup */
+.mock-wrap{border:1px dashed var(--line-strong);border-radius:12px;padding:14px;background:var(--surface)}
+.mock-label{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px}
+.mock-label strong{color:var(--warn)}
+.mock{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+.slicers{display:flex;flex-wrap:wrap;gap:8px}
+.slicers span{font-size:11.5px;border:1px solid var(--line-strong);border-radius:6px;padding:4px 10px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);min-width:0}
+.kpi small{font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.kpi i{display:block;height:20px;width:60%;border-radius:4px;background:var(--line-strong);margin-top:8px}
+.charts{display:grid;gap:10px;grid-template-columns:1.4fr 1fr}
+.charts>*{min-width:0}
+.chart{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface)}
+.chart small{font-size:11.5px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.bars{display:flex;align-items:flex-end;gap:7px;height:110px;margin-top:10px}
+.bars i{flex:1;background:var(--accent);opacity:.8;border-radius:3px 3px 0 0}
+.rows{display:grid;gap:8px;margin-top:10px}
+.rows i{display:block;height:10px;border-radius:4px;background:var(--line-strong)}
+/* problem solution */
+.ps{display:grid;gap:12px}
+.ps-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ps-row>div{padding:16px 18px;min-width:0}
+.ps-row .p{border-left:3px solid var(--bad)}
+.ps-row .s{border-left:3px solid var(--cyan)}
+.ps-row small{display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--muted)}
+.ps-row p{font-size:.93rem}
+/* features + stack */
+.feat{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.feat div{padding:16px 18px;font-size:.95rem;font-weight:500}
+.feat div span{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:2px}
+.stack{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.stack div{padding:16px 18px}
+.stack b{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.95rem;color:var(--accent)}
+.stack span{font-size:.88rem;color:var(--muted)}
+.cta{text-align:center;padding:36px 20px}
+.cta h2{font-size:1.6rem}
+.cta p{margin:10px auto 0;max-width:34rem;color:var(--muted)}
+.cta .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:860px){
+  .cols,.grid2,.ps-row{grid-template-columns:1fr}
+  .arch-sources{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .charts{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .hide-s{display:none}
+  main section{padding:48px 0}
+  .hero .wrap{padding-top:36px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* bin count additions */
+.badge{display:inline-block;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid var(--line-strong);white-space:nowrap;vertical-align:middle}
+.badge.ok{color:var(--cyan);border-color:var(--cyan)}
+.badge.plan{color:var(--warn);border-color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:18px;font-size:13px;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-top:28px}
+.flow .node{flex:1 1 140px;min-width:0;padding:12px 14px;text-align:center;font-weight:600;font-size:.92rem;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px}
+.flow .node span{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}
+.flow .sep{align-self:center;color:var(--accent);font-family:"JetBrains Mono",ui-monospace,monospace}
+.lane-title{font-size:11px;color:var(--cyan);font-family:"JetBrains Mono",ui-monospace,monospace;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+.arch2{max-width:920px;margin:0 auto;display:grid}
+.arch2 .arch-step{background:var(--surface)}
+.arch2 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.arch2 .two>*{min-width:0}
+.lane{padding:14px 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface)}
+.lane.alt2{border-color:var(--cyan)}
+.lane ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.lane li{font-size:12px;font-family:"JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--raised);border-radius:6px;padding:3px 8px;color:var(--muted)}
+.lane p{font-size:.85rem;color:var(--muted);margin-top:8px}
+.arch2 .arch-link{margin:0}
+.arch-note{font-size:12.5px;color:var(--muted);text-align:center;margin:10px auto 0;max-width:46rem}
+.sync-ps{margin-bottom:12px}
+pre.code{margin:14px 0 0;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow-x:auto;font:400 12.5px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--fg)}
+pre.code .c{color:var(--muted)}
+.dev{border:1px solid var(--line-strong);border-radius:14px;background:var(--bg);padding:12px;display:grid;gap:10px}
+.dev-top{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--muted);flex-wrap:wrap}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters span{font-size:11px;border:1px solid var(--line-strong);border-radius:6px;padding:3px 9px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+.tbl{display:grid;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12.5px;background:var(--surface)}
+.tbl .r{display:grid;grid-template-columns:1.1fr 1fr .8fr .8fr .7fr .9fr;gap:6px;padding:8px 10px;border-top:1px solid var(--line);align-items:center;min-width:0}
+.tbl .r:first-child{border-top:0;background:var(--raised);color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px}
+.tbl .r span{min-width:0;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;border:1px solid var(--line-strong)}
+.pill.g{color:var(--cyan);border-color:var(--cyan)}
+.pill.b{color:var(--bad);border-color:var(--bad)}
+.pill.w{color:var(--warn);border-color:var(--warn)}
+.life{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:13px}
+.life .pill{font-size:12px;padding:3px 10px}
+.life .a{color:var(--accent)}
+.mock-grid{display:grid;gap:16px;grid-template-columns:1.3fr 1fr}
+.mock-grid>*{min-width:0}
+.fcard{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;display:grid;gap:6px}
+.fcard .top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
+.fcard i{display:block;height:8px;border-radius:4px;background:var(--line-strong)}
+.fcard small{font-size:11px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (max-width:860px){
+  .arch2 .two,.mock-grid{grid-template-columns:1fr}
+  .flow .sep{display:none}
+}
+@media (max-width:520px){
+  .tbl .r{grid-template-columns:1fr 1fr;row-gap:2px}
+  .tbl .r:first-child{display:none}
+}
+
+/* copilot additions */
+.badge.todo{color:var(--muted);border-style:dashed}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero-grid>*{min-width:0}
+.chat{border:1px solid var(--line-strong);border-radius:16px;background:var(--surface);overflow:hidden;box-shadow:0 20px 50px -30px var(--glow)}
+.chat-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--raised);font-weight:600;font-size:.9rem}
+.chat-h b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--btn);color:var(--on-btn);font-size:11px}
+.chat-h small{margin-left:auto;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;color:var(--muted);font-weight:400}
+.chat-b{padding:14px;display:grid;gap:10px;font-size:.85rem}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;border:1px solid var(--line)}
+.msg.u{justify-self:end;background:var(--btn);color:var(--on-btn);border-color:transparent}
+.msg.a{background:var(--raised)}
+.msg i{display:block;height:7px;border-radius:4px;background:var(--line-strong);margin-top:6px}
+.msg i:first-child{margin-top:0}
+.fchip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-family:"JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line-strong);border-radius:6px;padding:3px 8px;background:var(--surface);color:var(--fg);margin:6px 6px 0 0}
+.fchip s{text-decoration:none;display:inline-block;font-size:9px;font-weight:700;color:#fff;background:#d13438;border-radius:3px;padding:1px 4px}
+.fchip s.x{background:#107c41}
+.typing{display:flex;gap:4px;padding:10px 12px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite ease-in-out}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chat-f{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+.chat-f u{text-decoration:none;display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--line-strong);border-radius:6px;flex:none}
+.chat-f span{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+.mini-note{margin-top:8px;font-size:11.5px;color:var(--muted);text-align:center}
+.fv{display:grid;max-width:640px;margin:0 auto}
+.fv .n{padding:12px 16px;text-align:center;font-weight:600;font-size:.93rem;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px}
+.fv .n span{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px}
+.fv .n.dash{border-style:dashed;border-color:var(--warn)}
+.fv .n.final{border-color:var(--accent);background:var(--raised)}
+.fv .l{height:26px;position:relative;display:flex;justify-content:center}
+.fv .l::before{content:"";width:2px;background:var(--line-strong);height:100%}
+.fv .l::after{content:"";position:absolute;bottom:0;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--line-strong);border-bottom:0}
+.fv .l.q::before{background:none;border-left:2px dashed var(--warn);width:0}
+.fv .l.q::after{border-top-color:var(--warn)}
+.fv .lab{font-size:11px;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--cyan);text-align:center;margin-bottom:4px}
+.branch{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.branch>*{min-width:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.three>*{min-width:0}
+.appc{padding:14px 16px}
+.appc h3{font-size:1rem;font-weight:700;margin-bottom:8px}
+.appc ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:.85rem;color:var(--muted)}
+.hub{border:1px solid var(--accent);background:var(--raised);border-radius:12px;padding:14px 16px;text-align:center;font-weight:600;max-width:520px;margin:0 auto}
+.hub span{display:block;font-weight:400;font-size:.82rem;color:var(--muted);margin-top:2px}
+.fan{height:28px;position:relative;max-width:640px;margin:0 auto}
+.fan::before{content:"";position:absolute;left:16.6%;right:16.6%;top:14px;border-top:2px solid var(--line-strong)}
+.fan::after{content:"";position:absolute;left:50%;top:0;height:14px;border-left:2px solid var(--line-strong)}
+details.snip{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-top:12px}
+details.snip summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:.95rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.snip summary .mono{font-size:12px;color:var(--cyan);font-weight:400}
+details.snip pre.code{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+details.snip .why{padding:10px 16px 0;font-size:.9rem;color:var(--muted)}
+pre.code .k{color:var(--accent)}
+table.mx{width:100%;border-collapse:collapse;font-size:.9rem}
+table.mx th,table.mx td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+table.mx th{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--muted);font-weight:500;border-top:0}
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap table{min-width:560px}
+.timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line-strong);display:grid;gap:16px}
+.timeline li{position:relative;padding-left:16px}
+.timeline li::before{content:"";position:absolute;left:-25px;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+.timeline b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--cyan);display:block;font-weight:500}
+.timeline span{font-size:.92rem;color:var(--muted)}
+.seq{overflow-x:auto}
+.seq svg{display:block;min-width:760px;width:100%;height:auto}
+.seq .lf{stroke:var(--line-strong);stroke-dasharray:4 4;stroke-width:1.2}
+.seq .ac{fill:var(--surface);stroke:var(--accent);stroke-width:1.5}
+.seq .ar{stroke:var(--fg);stroke-width:1.4;fill:none}
+.seq .ar.d{stroke-dasharray:5 4;stroke:var(--muted)}
+.seq .ah{fill:var(--fg)}
+.seq .lb{fill:var(--fg);font:500 11.5px Inter,"Segoe UI",sans-serif}
+.seq .nt{fill:var(--surface);stroke:var(--warn);stroke-width:1.2;stroke-dasharray:3 3}
+.seq .nl{fill:var(--warn);font:500 11px "JetBrains Mono",ui-monospace,monospace}
+.seq .an{fill:var(--fg);font:600 12.5px Inter,"Segoe UI",sans-serif}
+.cc{padding:16px 18px;font-size:.93rem}
+code.mono,.ticks li,.cc p,.appc li{overflow-wrap:anywhere}
+.cc b{display:block;margin-bottom:4px;font-size:.98rem}
+.cc p{color:var(--muted)}
+.hero.cop .wrap{padding-bottom:56px}
+@media (max-width:900px){.hero-grid,.branch,.three{grid-template-columns:1fr}.fan{display:none}.three{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){.typing span{animation:none;opacity:.6}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Aadesh Banode, back to portfolio"><b class="mono">AB</b><span>Aadesh Banode</span></a>
+    <div class="bar-right">
+      <a class="btn btn-ghost" href="./#projects">&larr;<span class="hide-s">&nbsp;All projects</span></a>
+      <button type="button" id="theme" class="btn btn-ghost icon-btn" aria-label="Switch to light mode">
+        <svg id="theme-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="hero cop">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow mono">Case study &middot; Beverage manufacturing &middot; Enterprise Power Platform</p>
+        <h1 style="max-width:22ch">Enterprise Copilot Integration</h1>
+        <p class="lede" style="font-size:1.25rem;color:var(--fg);margin-top:12px;font-weight:600">Custom PCF component with authentication and cross-application navigation</p>
+        <p class="lede">An embedded Microsoft Copilot experience built with Copilot Studio, Power Apps Component Framework, React, TypeScript and Microsoft Entra ID, integrated across three enterprise Canvas Apps.</p>
+        <p class="role mono">Software Design Engineer &nbsp;|&nbsp; Power Platform &amp; Custom Component Development</p>
+      </div>
+      <div>
+        <div class="chat" role="img" aria-label="Illustrative mockup of an embedded Copilot chat: a user message with an attached file, an agent reply drawn as placeholder lines, a typing indicator and a message box with an attach button.">
+          <div class="chat-h"><b>AI</b>Copilot<small>ILLUSTRATIVE</small></div>
+          <div class="chat-b">
+            <div class="msg a"><i style="width:90%"></i><i style="width:60%"></i></div>
+            <div class="msg u">Summarise the attached files.<br><span class="fchip"><s>PDF</s>report-sample.pdf</span><span class="fchip"><s class="x">XLS</s>data-sample.xlsx</span></div>
+            <div class="msg a typing" aria-hidden="true" style="width:64px"><span></span><span></span><span></span></div>
+          </div>
+          <div class="chat-f"><u aria-hidden="true">+</u><span>Type a message</span></div>
+        </div>
+        <p class="mini-note">Recreated mockup with synthetic content. Not a client screenshot.</p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Client</dt><dd>US-based beverage manufacturing organization</dd></div>
+      <div><dt>Deployment scope</dt><dd>Three state-specific Canvas Apps: NC, TX, MN</dd></div>
+      <div><dt>Component</dt><dd>One reusable custom PCF control</dd></div>
+      <div><dt>Delivered at</dt><dd>Masycoda Solutions Pvt. Ltd.</dd></div>
+    </dl>
+    <div class="tags" style="margin-top:20px">
+      <span class="tag">Power Apps Component Framework</span><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Microsoft Copilot Studio</span><span class="tag">Microsoft Entra ID</span><span class="tag">MSAL Browser</span><span class="tag">Power Apps Canvas</span><span class="tag">Power Platform CLI</span>
+    </div>
+    <nav class="toc" aria-label="On this page">
+      <a href="#overview">Overview</a><a href="#challenge">Challenge</a><a href="#architecture">Architecture</a><a href="#auth">Authentication</a><a href="#pcf">PCF development</a><a href="#agent">Copilot agent</a><a href="#chat">Chat &amp; attachments</a><a href="#integration">Three apps</a><a href="#deeplink">Navigation</a><a href="#deployment">Build &amp; deploy</a><a href="#challenges">Challenges</a><a href="#testing">Testing</a><a href="#contribution">My contribution</a><a href="#stack">Stack</a><a href="#outcomes">Outcomes</a>
+    </nav>
+    <p class="note">Client name, tenant, environment, application and agent identifiers, user accounts and screenshots are withheld. Code excerpts come from the project documentation; items marked as reconstructions are behavioural reconstructions, not verbatim source.</p>
+    <p class="legend"><span><span class="badge ok">Implemented</span> / <span class="badge ok">Tested</span> confirmed in the project record</span><span><span class="badge plan">Reported</span> / <span class="badge plan">Explored</span> reported or investigated, not proven final</span><span><span class="badge todo">Not verified</span> evidence not available</span></p>
+  </div>
+</div>
+
+<main>
+  <section id="overview">
+    <div class="wrap">
+      <div class="head"><h2>Project overview</h2><p>I built one reusable PCF control that puts an existing Microsoft Copilot Studio agent inside the Power Apps Canvas Apps people already use, with sign-in handled by Microsoft Entra ID.</p></div>
+      <div class="cols">
+        <div class="card panel">
+          <h3>The setting</h3>
+          <p class="muted">The client runs three state-specific Canvas Apps (North Carolina, Texas and Minnesota). The goal was an embedded Copilot chat inside each app, using the agent the organization already had. The existing agent was kept. The work changed how it is reached, not the agent itself.</p>
+          <h3 style="margin-top:22px">Why a custom PCF control</h3>
+          <p class="muted">A single PowerApps Component Framework control means the chat logic, authentication and attachment handling are written once and each Canvas App only hosts it and sets its properties. It also gave full control over the chat interface and over how messages and files reach the agent.</p>
+        </div>
+        <div class="card panel">
+          <h3>What I built</h3>
+          <ul class="ticks">
+            <li>A React and TypeScript chat interface running inside a PCF control</li>
+            <li>MSAL Browser sign-in with silent token acquisition and a popup fallback</li>
+            <li>Conversation handling through the Copilot Studio client SDK</li>
+            <li>Text messages and multiple file attachments, with previews</li>
+            <li>PCF input and output properties for Power Apps</li>
+            <li>Build and deployment with npm and the Power Platform CLI</li>
+            <li>Integration into the NC, TX and MN Canvas Apps</li>
+          </ul>
+        </div>
+      </div>
+      <p class="caption">Authentication and the control's first versions were developed and tested in an earlier, separate proof-of-concept environment. The client deployment came afterwards, and this page keeps the two apart.</p>
+    </div>
+  </section>
+
+  <section id="challenge" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Business challenge</h2><p>Embedding an AI assistant in business apps is mostly an integration and engineering problem.</p></div>
+      <div class="feat">
+        <div class="card cc"><b>Assistance inside existing apps</b><p>Users already worked in three Canvas Apps. The assistant had to appear there, not in a separate window.</p></div>
+        <div class="card cc"><b>Reuse the existing agent</b><p>The organization's Copilot Studio agent had to be retained, so the integration had to adapt to it.</p></div>
+        <div class="card cc"><b>Authenticated access</b><p>The chat needed a signed-in, user-delegated connection to the agent, not a shared backend identity.</p></div>
+        <div class="card cc"><b>Files as well as text</b><p>Users needed to send several files in one message and see what they were sending.</p></div>
+        <div class="card cc"><b>One build, three apps</b><p>The same behaviour had to work in NC, TX and MN without three separate implementations.</p></div>
+        <div class="card cc"><b>Packaging for Power Platform</b><p>The component had to build, package and deploy reliably from a Windows development machine.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="wrap">
+      <div class="head"><h2>Solution architecture</h2><p>The Canvas App hosts the control. The React chat authenticates through MSAL, then talks to the published agent through the Copilot Studio SDK. Diagram 1 of 7.</p></div>
+      <div class="fv" role="group" aria-label="Overall solution architecture, top to bottom."><div class="n ">Warehouse user<span>Works in a Canvas App (NC, TX or MN)</span></div><div class="l"></div><div class="n ">Power Apps Canvas App<span>Hosts the PCF control and sets its properties</span></div><div class="lab">renders</div><div class="l"></div><div class="n ">PCF control &middot; index.ts<span>Lifecycle, property mapping, React rendering</span></div><div class="lab">props</div><div class="l"></div><div class="n ">Chat.tsx &middot; React + TypeScript<span>Messages, conversation ID, attachments, UI state</span></div><div class="lab">needs token</div><div class="l"></div><div class="n ">acquireToken.ts &middot; MSAL Browser<span>Delegated token for the signed-in user</span></div><div class="lab">sign-in</div><div class="l"></div><div class="n ">Microsoft Entra ID<span>SPA App Registration &middot; delegated permission</span></div><div class="lab">access token</div><div class="l"></div><div class="n ">Copilot Studio client SDK<span>ConnectionSettings &middot; CopilotStudioClient</span></div><div class="lab">activities</div><div class="l"></div><div class="n final">Existing Copilot Studio agent<span>Published agent, retained unchanged</span></div></div>
+      <p class="arch-note" style="margin-top:14px">Responses return up the same path: Chat.tsx displays them and passes the latest message to index.ts, which calls notifyOutputChanged() so Power Apps can read the <b>response</b> output property.</p>
+      <div class="card panel" style="margin-top:24px">
+        <h3>Deliberately not part of the architecture</h3>
+        <p class="muted">The project record does not establish Azure Functions, a custom backend API, a client secret, a certificate-based identity or a standalone Direct Line service. Bot Framework Web Chat and Direct Line were evaluated early on. The final component uses the Copilot Studio SDK directly from the PCF, and its Web Chat connection comes from that SDK.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="auth" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Authentication architecture</h2><p>User-delegated sign-in with Microsoft Entra ID and MSAL Browser. Diagram 2 of 7.</p></div>
+      <div class="cols">
+        <div class="card panel">
+          <h3>App Registration <span class="badge ok">Configured</span></h3>
+          <ul class="ticks">
+            <li>Provider: Microsoft Entra ID, single-page application platform</li>
+            <li>Client: <code class="mono">PublicClientApplication</code> from <code class="mono">@azure/msal-browser</code></li>
+            <li>Delegated permission: <code class="mono">CopilotStudio.Copilots.Invoke</code></li>
+            <li>Client ID and Tenant ID reach the control as the <code class="mono">appClientId</code> and <code class="mono">tenantId</code> properties</li>
+            <li>SPA redirect URIs set for the real hosting origin</li>
+          </ul>
+        </div>
+        <div class="card panel">
+          <h3>How to read it</h3>
+          <ul class="ticks">
+            <li>The Client ID identifies the application. The signed-in user's context produces the token.</li>
+            <li>Client and tenant IDs are configuration, not secrets, and no client secret is used.</li>
+            <li>Authentication and authorization are separate. The delegated permission and the user's access to the agent decide what is allowed.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card panel seq" style="margin-top:24px">
+        <h3>Token acquisition sequence</h3>
+        <svg viewBox="0 0 860 620" role="img" aria-labelledby="seq-t seq-d"><title id="seq-t">Authentication sequence</title><desc id="seq-d">The control initializes MSAL, checks cached accounts, then tries acquireTokenSilent, then ssoSilent with a login hint, then a popup fallback, and passes the token to the Copilot Studio client.</desc><line class="lf" x1="90" y1="58" x2="90" y2="620"/><line class="lf" x1="260" y1="58" x2="260" y2="620"/><line class="lf" x1="430" y1="58" x2="430" y2="620"/><line class="lf" x1="600" y1="58" x2="600" y2="620"/><line class="lf" x1="770" y1="58" x2="770" y2="620"/><rect class="ac" x="20" y="8" width="140" height="50" rx="8"/><text class="an" x="90" y="33" text-anchor="middle">User / Canvas App</text><rect class="ac" x="190" y="8" width="140" height="50" rx="8"/><text class="an" x="260" y="27" text-anchor="middle">PCF control</text><text class="an" x="260" y="43" text-anchor="middle">acquireToken.ts</text><rect class="ac" x="360" y="8" width="140" height="50" rx="8"/><text class="an" x="430" y="27" text-anchor="middle">MSAL</text><text class="an" x="430" y="43" text-anchor="middle">browser cache</text><rect class="ac" x="530" y="8" width="140" height="50" rx="8"/><text class="an" x="600" y="33" text-anchor="middle">Microsoft Entra ID</text><rect class="ac" x="700" y="8" width="140" height="50" rx="8"/><text class="an" x="770" y="27" text-anchor="middle">Copilot Studio</text><text class="an" x="770" y="43" text-anchor="middle">SDK and agent</text><path class="ar" d="M90 90H254"/><path class="ah" d="M260 90l-8 -4v8z"/><text class="lb" x="175.0" y="83" text-anchor="middle">Control loads; Client ID and Tenant ID passed in</text><path class="ar" d="M260 128H424"/><path class="ah" d="M430 128l-8 -4v8z"/><text class="lb" x="345.0" y="121" text-anchor="middle">initialize() PublicClientApplication</text><path class="ar" d="M260 166H424"/><path class="ah" d="M430 166l-8 -4v8z"/><text class="lb" x="345.0" y="159" text-anchor="middle">Read cached accounts</text><rect class="nt" x="200" y="190" width="460" height="22" rx="4"/><text class="nl" x="210" y="205">Account found</text><path class="ar" d="M260 238H594"/><path class="ah" d="M600 238l-8 -4v8z"/><text class="lb" x="430.0" y="231" text-anchor="middle">acquireTokenSilent()</text><path class="ar d" d="M600 276H266"/><path class="ah" d="M260 276l8 -4v8z"/><text class="lb" x="430.0" y="269" text-anchor="middle">Access token</text><rect class="nt" x="200" y="300" width="460" height="22" rx="4"/><text class="nl" x="210" y="315">No account, login hint supplied</text><path class="ar" d="M260 348H594"/><path class="ah" d="M600 348l-8 -4v8z"/><text class="lb" x="430.0" y="341" text-anchor="middle">ssoSilent(login hint)</text><path class="ar d" d="M600 386H266"/><path class="ah" d="M260 386l8 -4v8z"/><text class="lb" x="430.0" y="379" text-anchor="middle">Access token</text><rect class="nt" x="200" y="410" width="460" height="22" rx="4"/><text class="nl" x="210" y="425">Silent paths fail</text><path class="ar" d="M260 458H594"/><path class="ah" d="M600 458l-8 -4v8z"/><text class="lb" x="430.0" y="451" text-anchor="middle">Popup sign-in (fallback)</text><path class="ar d" d="M600 496H266"/><path class="ah" d="M260 496l8 -4v8z"/><text class="lb" x="430.0" y="489" text-anchor="middle">Access token (delegated)</text><path class="ar" d="M260 534H764"/><path class="ah" d="M770 534l-8 -4v8z"/><text class="lb" x="515.0" y="527" text-anchor="middle">new CopilotStudioClient(settings, token)</text><path class="ar d" d="M770 572H266"/><path class="ah" d="M260 572l8 -4v8z"/><text class="lb" x="515.0" y="565" text-anchor="middle">Conversation ID + first activities</text></svg>
+        <p class="caption">On a narrow screen, scroll this diagram sideways. The same steps are listed below.</p>
+      </div>
+      <ol class="steps" style="margin-top:24px">
+        <li><div><h3>Initialize once</h3><p>A shared MSAL instance and one initialization promise are reused for every call.</p></div></li>
+        <li><div><h3>Try the cached account silently</h3><p>If an account is cached, <code class="mono">acquireTokenSilent()</code> returns the token without a prompt.</p></div></li>
+        <li><div><h3>Single sign-on with a login hint</h3><p>With no cached account, <code class="mono">ssoSilent()</code> is attempted using the supplied user login.</p></div></li>
+        <li><div><h3>Popup fallback</h3><p>If silent acquisition fails, interactive popup authentication is used. Which popup call each branch uses is to be confirmed from the source.</p></div></li>
+      </ol>
+      <details class="snip"><summary>MSAL setup (reconstruction) <span class="mono">acquireToken.ts</span></summary><p class="why">A shared MSAL instance and one initialization promise are reused. The record states this is a behavioural reconstruction, not the verbatim final file.</p><pre class="code" tabindex="0"><span class="c">// reconstruction of the recorded configuration pattern</span>
+let msalInstance: PublicClientApplication | null = null;
+let initializationPromise: Promise&lt;void&gt; | null = null;
+
+async function getMsalInstance(settings: IAuthSettings) {
+  if (!msalInstance) {
+    msalInstance = new PublicClientApplication({
+      auth: {
+        clientId: settings.appClientId,
+        authority: `https://login.microsoftonline.com/${settings.tenantId}`,
+        redirectUri: settings.redirectUri || `${window.location.origin}/`,
+      },
+      cache: { cacheLocation: &quot;localStorage&quot; }, // to confirm in final source
+    });
+  }
+  if (!initializationPromise) {
+    initializationPromise = msalInstance.initialize();
+  }
+  await initializationPromise;
+  return msalInstance;
+}</pre></details>
+      <p class="caption">Silent token acquisition and a connected state in the local PCF test harness were recorded during development. Redirect URI and invalid environment ID problems were investigated along the way. First-time sign-in behaviour for every client user and any multi-user load test are not documented.</p>
+      <p class="caption"><span class="badge todo">Not verified</span> The final client-tenant App Registration values and the exact scope string. The scope comes from the SDK's <code class="mono">ScopeHelper</code>, and I have not published a guessed value.</p>
+    </div>
+  </section>
+
+  <section id="pcf">
+    <div class="wrap">
+      <div class="head"><h2>Custom PCF component development</h2><p>A standard PCF control written in TypeScript that renders a React application. Excerpts below come from the project record.</p></div>
+      <div class="grid2">
+        <div class="card impl"><h3><i>01</i><span>ControlManifest.Input.xml <span class="badge ok">Implemented</span></span></h3><p>Declares the control and its interface: input properties for title, IDs, agent and styling, and the <b>response</b> and <b>conversationId</b> outputs.</p></div>
+        <div class="card impl"><h3><i>02</i><span>index.ts <span class="badge ok">Implemented</span></span></h3><p>The PCF class. It implements the lifecycle, builds the host element, reads settings from the manifest properties, renders React and maps outputs.</p></div>
+        <div class="card impl"><h3><i>03</i><span>Chat.tsx <span class="badge ok">Implemented</span></span></h3><p>A forwardRef React component holding messages, input, loading, errors, selected files and the SDK client and conversation ID in refs.</p></div>
+        <div class="card impl"><h3><i>04</i><span>acquireToken.ts <span class="badge ok">Implemented</span></span></h3><p>MSAL initialization and token acquisition with silent, single sign-on and popup paths.</p></div>
+      </div>
+      <div class="card panel" style="margin-top:24px">
+        <h3>PCF component lifecycle</h3>
+        <p class="muted" style="margin-bottom:14px">Diagram 3 of 7.</p>
+        <div class="fv" role="group" aria-label="PCF component lifecycle, top to bottom."><div class="n ">Power Apps creates the control</div><div class="lab">init</div><div class="l"></div><div class="n ">init(context, notifyOutputChanged, state, container)<span>Stores references and enables container resize tracking</span></div><div class="l"></div><div class="n ">Create host element and read settings<span>Properties from the manifest become the chat configuration</span></div><div class="l"></div><div class="n ">Render React &lt;Chat /&gt;<span>Settings and callbacks passed as props</span></div><div class="lab">on every change</div><div class="l"></div><div class="n ">updateView()<span>Reads changed settings; forwards Power Apps messages and events to the chat</span></div><div class="lab">after notifyOutputChanged()</div><div class="l"></div><div class="n final">getOutputs()<span>response and conversationId returned to Power Apps</span></div></div>
+        <p class="caption">The exact final updateView() and destroy() bodies need the current source. The record holds several revisions, so they are described here, not quoted.</p>
+      </div>
+      <details class="snip" open><summary>Manifest properties <span class="mono">ControlManifest.Input.xml</span></summary><p class="why">The control is configured entirely through properties set in each Canvas App. Declared properties, from the project record:</p><pre class="code" tabindex="0"><span class="c">// summary table; the full XML was not part of the record</span>
+agentTitle         input   chat header title
+message            input   message passed from Power Apps
+eventValue         input   event value passed to the chat
+disableFileUpload  input   turns file upload on or off
+styleOptions       input   optional JSON styling
+appClientId        input   Entra application (client) ID
+tenantId           input   Entra tenant ID
+environmentId      input   Power Platform environment ID
+agentIdentifier    input   Copilot Studio agent schema name
+username           input   signed-in user, set from the app
+response           output  latest agent response
+conversationId     output  active conversation ID</pre></details><details class="snip"><summary>PCF lifecycle: init() <span class="mono">index.ts</span></summary><p class="why">The control implements StandardControl, keeps the host container and output callback, enables resize tracking and renders the React chat.</p><pre class="code" tabindex="0"><span class="c">// logging lines removed</span>
+public init(
+  context: ComponentFramework.Context&lt;IInputs&gt;,
+  notifyOutputChanged: () =&gt; void,
+  state: ComponentFramework.Dictionary,
+  container: HTMLDivElement,
+): void {
+  this._context = context;
+  this._container = container;
+  this._notifyOutputChanged = notifyOutputChanged;
+
+  context.mode.trackContainerResize(true);
+
+  this._appDiv = document.createElement(&quot;div&quot;);
+  this._appDiv.style.width = &quot;100%&quot;;
+  this._appDiv.style.height = &quot;100%&quot;;
+  this._appDiv.style.minHeight = &quot;300px&quot;;
+  this._appDiv.style.overflow = &quot;hidden&quot;;
+  container.appendChild(this._appDiv);
+
+  this._settings = this._initializeSettings(context);
+  this._renderChat();
+}</pre></details><details class="snip"><summary>React to Power Apps bridge <span class="mono">index.ts</span></summary><p class="why">The React chat reports each new agent message through a callback. The control stores it and calls notifyOutputChanged() so Power Apps can read the new output.</p><pre class="code" tabindex="0"><span class="c">// two excerpts combined</span>
+onAgentMessageUpdate: (message: string) =&gt; {
+  if (!message || message === this._prevAgentMessage) return;
+  this._agentMessage = message;
+  this._prevAgentMessage = message;
+  this._notifyOutputChanged();
+},
+
+public getOutputs(): IOutputs {
+  return {
+    response: this._agentMessage,
+    conversationId: this._conversationId,
+  };
+}</pre></details><details class="snip"><summary>Methods exposed to the PCF parent <span class="mono">Chat.tsx</span></summary><p class="why">The chat is a forwardRef component. useImperativeHandle lets the PCF call into it without touching React state directly.</p><pre class="code" tabindex="0">React.useImperativeHandle(ref, () =&gt; ({
+  sendMessage: (text: string) =&gt; { void sendMessage(text); },
+  sendEvent: (name: string, value?: unknown) =&gt; { void sendEvent(name, value); },
+  updateAgentMessage: (message: string) =&gt; { addMessage(&quot;bot&quot;, message); },
+}));</pre></details>
+    </div>
+  </section>
+
+  <section id="agent" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Copilot agent integration</h2><p>The agent and the chat interface are separate things. I built the interface and the connection. The agent was already there.</p></div>
+      <div class="branch">
+        <div class="card panel"><div class="lane-title">Copilot Studio agent</div><ul class="ticks"><li>Existing, published agent, retained unchanged</li><li>Processes the user's message activity</li><li>Returns response activities</li><li>Subject to its own capacity and usage limits</li></ul></div>
+        <div class="card panel" style="border-color:var(--accent)"><div class="lane-title">Custom PCF chat interface (my work)</div><ul class="ticks"><li>React chat UI inside the Canvas App</li><li>Authenticates the user with MSAL</li><li>Starts and keeps the conversation through the SDK</li><li>Displays responses and handles attachments</li></ul></div>
+      </div>
+      <details class="snip"><summary>Starting a Copilot Studio conversation <span class="mono">Chat.tsx</span></summary><p class="why">Connection settings point at the published agent. After authentication the SDK client starts a conversation and the returned ID is kept in a ref.</p><pre class="code" tabindex="0"><span class="c">// trimmed</span>
+const settings = new ConnectionSettings({
+  environmentId: environmentId || &quot;&quot;,
+  schemaName: agentIdentifier || &quot;&quot;,
+  cloud: PowerPlatformCloud.Prod,
+  copilotAgentType: AgentType.Published,
+  enableDiagnostics: true,
+});
+
+const token = await acquireToken({ appClientId, tenantId, /* ... */ });
+const client = new CopilotStudioClient(settings, token);
+clientRef.current = client;
+
+const response = await client.startConversationWithResponse({
+  emitStartConversationEvent: true,
+});
+if (!response.conversationId) {
+  throw new Error(&quot;Copilot Studio did not return a conversation ID.&quot;);
+}
+conversationIdRef.current = response.conversationId;
+processActivities(response.activities || []);
+setInitialized(true);</pre></details><details class="snip"><summary>Filtering agent activities <span class="mono">Chat.tsx</span></summary><p class="why">Only message activities are shown, the user's own echoed messages are skipped, and empty text is ignored. This fixed duplicate user messages.</p><pre class="code" tabindex="0">const processActivities = (activities: Activity[]): void =&gt; {
+  for (const activity of activities || []) {
+    if (activity.type !== &quot;message&quot;) continue;
+    if (activity.from?.role === &quot;user&quot; || activity.from?.id === &quot;user&quot;) continue;
+    const text = activity.text;
+    if (typeof text !== &quot;string&quot; || !text.trim()) continue;
+    addMessage(&quot;bot&quot;, text);   // greeting suppression applied here
+  }
+};</pre></details>
+      <p class="caption">An agent usage-limit message seen during the earlier proof of concept was a separate agent capacity matter, unrelated to PCF authentication. It is not treated as a client production issue.</p>
+    </div>
+  </section>
+
+  <section id="chat">
+    <div class="wrap">
+      <div class="head"><h2>Chat and attachment engineering</h2><p>Text and multi-file messages, with live feedback while the agent responds.</p></div>
+      <div class="feat">
+        <div class="card cc"><b>Text messaging <span class="badge ok">Implemented</span></b><p>Multiline box that grows to about 120 px. Enter sends, Shift+Enter adds a line.</p></div>
+        <div class="card cc"><b>Conversation management <span class="badge ok">Implemented</span></b><p>One conversation ID per chat, kept in a ref and reported to Power Apps.</p></div>
+        <div class="card cc"><b>Loading and errors <span class="badge ok">Implemented</span></b><p>A loading state with typing indication, and clear errors if the conversation or upload connection is not ready.</p></div>
+        <div class="card cc"><b>New chat <span class="badge plan">Reported</span></b><p>The component keeps a key that restarts the chat. The final New Chat control needs the source to confirm.</p></div>
+        <div class="card cc"><b>Multiple attachments <span class="badge ok">Implemented</span></b><p>Files can be added across several picks and sent together in one message.</p></div>
+        <div class="card cc"><b>Formats <span class="badge ok">Implemented</span></b><p>TXT, PDF, DOC, DOCX, XLS, XLSX, CSV, PNG, JPG and JPEG during the expanded work.</p></div>
+        <div class="card cc"><b>Previews and icons <span class="badge ok">Implemented</span></b><p>Selected files show above the message box with name details and an icon chosen by extension.</p></div>
+        <div class="card cc"><b>Duplicates and removal <span class="badge ok">Implemented</span></b><p>Duplicates are filtered using file name, size and last-modified time. Files can be removed one by one, and Clear All appears for several files.</p></div>
+      </div>
+      <div class="card panel" style="margin-top:24px">
+        <h3>Message communication flow</h3>
+        <p class="muted" style="margin-bottom:14px">Diagrams 4 and 5 of 7. Text and file messages use two different paths to the same conversation.</p>
+        <div class="branch">
+          <div><div class="lane-title">Text only</div><div class="fv" role="group" aria-label="Text message flow."><div class="n ">User sends text<span>Enter or Send button</span></div><div class="l"></div><div class="n ">Chat.tsx builds a message activity<span>Same conversation ID</span></div><div class="l"></div><div class="n ">client.executeWithResponse()<span>Copilot Studio SDK</span></div><div class="l"></div><div class="n final">processActivities()<span>Skip user echoes, empty text, repeat greetings</span></div></div></div>
+          <div><div class="lane-title">With one or more files</div><div class="fv" role="group" aria-label="Attachment message flow."><div class="n ">User selects files<span>Previews, duplicate check, remove or clear</span></div><div class="l"></div><div class="n ">Message and file metadata shown at once<span>name, type, size</span></div><div class="l"></div><div class="n ">Blob URL per file, one activity<span>Attachments array</span></div><div class="l"></div><div class="n ">postActivity() on Web Chat connection<span>Created from the SDK client</span></div><div class="l"></div><div class="n final">Agent reply via activity subscription<span>Displayed through the same filter</span></div></div></div>
+        </div>
+      </div>
+      <details class="snip"><summary>Web Chat connection for attachments <span class="mono">Chat.tsx</span></summary><p class="why">Messages with files use a Web Chat connection created from the same SDK client and the same conversation.</p><pre class="code" tabindex="0">const connection = CopilotStudioWebChat.createConnection(client, {
+  conversationId,
+  startConversation: false,
+  showTyping: true,
+});</pre></details><details class="snip"><summary>Sending a message with attachments <span class="mono">Chat.tsx</span></summary><p class="why">The user message and file metadata appear in the chat immediately. The files are attached to one activity using temporary browser Blob URLs and posted over the Web Chat connection.</p><pre class="code" tabindex="0"><span class="c">// condensed</span>
+const attachments = files.map((file) =&gt; {
+  const fileUrl = URL.createObjectURL(file);
+  fileUrls.push(fileUrl);
+  return {
+    name: file.name,
+    contentType: file.type || &quot;application/octet-stream&quot;,
+    contentUrl: fileUrl,
+  };
+});
+
+const activity = {
+  type: &quot;message&quot;,
+  text: displayText,
+  from: { id: &quot;user&quot;, name: currentUserLogin || &quot;User&quot; },
+  conversation: { id: conversationId },
+  attachments,
+} as Activity;
+
+webChatConnectionRef.current.postActivity(activity).subscribe({
+  next: (id: string) =&gt; resolve(),
+  error: (error: unknown) =&gt; reject(error),
+  complete: () =&gt; resolve(),
+});</pre></details><details class="snip"><summary>Selection state and Clear All <span class="mono">Chat.tsx</span></summary><p class="why">Selected files are held as an array of File objects, so users can add files in several picks and remove them one by one.</p><pre class="code" tabindex="0">const [selectedFiles, setSelectedFiles] = useState&lt;File[]&gt;([]);
+
+&lt;input ref={fileInputRef} type=&quot;file&quot; multiple onChange={handleFileChange} /&gt;
+
+const handleClearAllFiles = (): void =&gt; {
+  setSelectedFiles([]);
+  if (fileInputRef.current) fileInputRef.current.value = &quot;&quot;;
+};</pre></details>
+      <div class="card panel" style="margin-top:24px">
+        <h3>What the attachment path is, and is not</h3>
+        <p class="muted">The captured code creates temporary browser Blob URLs and posts them in the activity. It does not upload files to persistent cloud storage. Final Blob URL clean-up timing, the file-size limit and the exact accepted MIME types are <span class="badge todo">Not verified</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="integration" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Three-application integration</h2><p>The same control was added to the NC, TX and MN Canvas Apps. Diagram 6 of 7.</p></div>
+      <div class="hub" role="group" aria-label="One reusable PCF control">Reusable PCF control<span>React + TypeScript &middot; MSAL &middot; Copilot Studio SDK &middot; attachments</span></div>
+      <div class="fan" aria-hidden="true"></div>
+      <div class="three" style="margin-top:14px">
+        <div class="card appc"><h3>Texas (TX) <span class="badge ok">Tested</span></h3><ul><li>New Copilot screen with the chat control</li><li>Header on the Copilot screen</li><li>Home-screen button that navigates there</li><li>Control properties configured, app published and tested</li></ul></div>
+        <div class="card appc"><h3>Minnesota (MN) <span class="badge plan">Reported</span></h3><ul><li>Same screen and navigation approach replicated</li><li>Properties configured</li><li>Published and reported as tested</li></ul></div>
+        <div class="card appc"><h3>North Carolina (NC) <span class="badge plan">Reported</span></h3><ul><li>Same screen and navigation approach replicated</li><li>Properties configured</li><li>Published and reported as tested</li></ul></div>
+      </div>
+      <div class="card panel" style="margin-top:24px">
+        <h3>How access to the button was handled</h3>
+        <p class="muted">In the TX app the home-screen button was shown only to designated test accounts, using a Visible rule. That is a <b>user-interface visibility rule, not authorization</b>. Agent and data permissions stay independent of the chat button.</p>
+        <p class="caption">The record does not show whether each app used its own agent identifier, environment ID or App Registration, and no per-app screenshots or property values were retained, so none are shown.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="deeplink">
+    <div class="wrap">
+      <div class="head"><h2>Cross-application navigation</h2><p>What I can document as verified is the in-app navigation to the Copilot screen. Diagram 7 of 7.</p></div>
+      <div class="fv" role="group" aria-label="Verified in-app navigation, then an unverified cross-application step shown dashed."><div class="n ">Home screen<span>Copilot button shown by a Visible rule</span></div><div class="lab">button select</div><div class="l"></div><div class="n ">Navigate to the Copilot screen<span>Same Canvas App</span></div><div class="l"></div><div class="n final">Copilot screen<span>Header + PCF chat control with configured properties</span></div><div class="lab">cross-app link</div><div class="l q"></div><div class="n dash">Opening the Copilot screen from a different application<span>Launch method, target app, parameters and receiving logic</span></div></div>
+      <div class="card panel" style="margin-top:24px">
+        <h3>What is not claimed here <span class="badge todo">Not verified</span></h3>
+        <p class="muted">Cross-application deep linking was part of the project scope, but the project record does not contain the source-app button formula, the destination app's start or screen logic, the URL or its parameters, or test results. I have not substituted a generic Power Apps pattern for the real implementation. This section will be completed from the actual formulas and a redacted example link.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="deployment" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Build and deployment</h2><p>Local development with the PCF test harness, then packaging and deployment with the Power Platform CLI.</p></div>
+      <div class="cols">
+        <div class="card panel">
+          <h3>Workflow <span class="badge ok">Implemented</span></h3>
+          <pre class="code" tabindex="0"><span class="c">// Windows, PowerShell</span>
+cd C:\PCF\Source
+npm ci
+npm run build
+npm start watch        # local test harness, localhost:8181
+
+pac auth list          # confirm the active profile
+pac org who            # confirm the target environment
+
+pac pcf push --publisher-prefix &lt;prefix&gt;</pre>
+          <p class="muted" style="margin-top:12px">After the push, the control is added to each Canvas App and the app is published.</p>
+        </div>
+        <div class="card panel">
+          <h3>Worth knowing</h3>
+          <ul class="ticks">
+            <li><b>Temporary solution.</b> <code class="mono">pac pcf push</code> imports through a temporary solution and then cleans it up. The clean-up in solution history is not a deleted control.</li>
+            <li><b>Short source path.</b> Packaging failed from a deeply nested Windows path. Copying the source to a short path fixed it.</li>
+            <li><b>Permanent solution.</b> A permanent solution project was explored. It is not established as the final route.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="caption">This is a direct push workflow. Managed, production ALM deployment through solution pipelines is <span class="badge todo">Not verified</span> and is not claimed.</p>
+    </div>
+  </section>
+
+  <section id="challenges">
+    <div class="wrap">
+      <div class="head"><h2>Technical challenges and solutions</h2><p>Recorded problems and what actually resolved them.</p></div>
+      <div class="ps">
+        <div class="ps-row"><div class="card p"><small>Problem</small><p>Web Chat integration was hard to use for dependable two-way communication.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Moved to a custom React chat built on the Copilot Studio SDK.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>A control with a different publisher identity already existed.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Created a separate control identity and namespace.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>Invalid environment ID in the test harness, caused by placeholder values in properties.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Corrected the local configuration and normalized environment ID handling; the connected state was reached.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>MSAL sign-in and token problems, and the risk of redirect URI mismatch.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Implemented silent acquisition with popup fallback, and aligned SPA redirect URIs with the real hosting origins.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>ESLint and TypeScript settings inherited from the sample broke the build.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Added a compatible ESLint config and adjusted dependencies and compiler settings.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>Build and packaging failed from a deeply nested Windows path.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Copied a clean source to a short path (leaving out node_modules, obj, out, bin and .git), ran npm ci, rebuilt and pushed.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>User messages were displayed twice.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Filtered user-originated activities out of agent processing.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>Several initial greetings appeared before the user had typed anything.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Added greeting-tracking refs to suppress repeats.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>Messages with files needed to show the files immediately.</p></div><div class="card s"><small>Solution <span class="badge ok">Implemented</span></small><p>Extended addMessage() with attachment metadata and call it before the activity is sent.</p></div></div><div class="ps-row"><div class="card p"><small>Problem</small><p>Repeated initialization and connection states inside the Canvas App.</p></div><div class="card s"><small>Solution <span class="badge plan">Explored</span></small><p>Investigated updateView(), re-rendering and React keys, and normalized configuration comparisons. The final resolution needs the source.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="testing" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Testing and validation</h2><p>What the record shows, stage by stage.</p></div>
+      <div class="card panel tbl-wrap"><table class="mx">
+        <thead><tr><th>Stage</th><th>Status</th><th>Evidence</th></tr></thead>
+        <tbody>
+          <tr><td>Local testing</td><td><span class="badge ok">Tested</span></td><td>PCF test harness used during development; production build with <code class="mono">npm run build</code> succeeded.</td></tr>
+          <tr><td>Authentication testing</td><td><span class="badge ok">Tested</span></td><td>Silent token acquisition and a connected state were recorded in the earlier proof of concept. Not a multi-user load test.</td></tr>
+          <tr><td>Deployment</td><td><span class="badge ok">Tested</span></td><td><code class="mono">pac pcf push</code> recorded as successful.</td></tr>
+          <tr><td>Application testing, TX</td><td><span class="badge ok">Tested</span></td><td>Published and tested; the button was visible and the agent worked.</td></tr>
+          <tr><td>Application testing, MN and NC</td><td><span class="badge plan">Reported</span></td><td>Replicated, published and reported as tested.</td></tr>
+          <tr><td>Message and attachment end-to-end evidence</td><td><span class="badge todo">Not verified</span></td><td>Test output was not retained in the record.</td></tr>
+          <tr><td>Formal UAT and production sign-off</td><td><span class="badge todo">Not verified</span></td><td>Not documented.</td></tr>
+        </tbody></table></div>
+    </div>
+  </section>
+
+  <section id="contribution">
+    <div class="wrap">
+      <div class="head"><h2>My contribution</h2><p>I designed and developed the component and integrated it, from the first sample investigation to the three apps.</p></div>
+      <div class="cols">
+        <div class="card panel"><h3>Architecture and component</h3><ul class="ticks">
+          <li>Solution design: PCF control, React chat, SDK connection</li>
+          <li>PCF development: manifest, index.ts lifecycle and property bridge</li>
+          <li>React and TypeScript chat with forwardRef and refs</li>
+          <li>Settings handling and Power Apps outputs</li>
+        </ul></div>
+        <div class="card panel"><h3>Identity and agent</h3><ul class="ticks">
+          <li>MSAL Browser authentication with silent, SSO and popup paths</li>
+          <li>Entra ID SPA registration and redirect URI alignment</li>
+          <li>Copilot Studio SDK conversation start and messaging</li>
+          <li>Activity filtering, greeting suppression and error handling</li>
+        </ul></div>
+        <div class="card panel"><h3>Attachments</h3><ul class="ticks">
+          <li>Multi-file selection, previews and dynamic icons</li>
+          <li>Duplicate prevention, remove and Clear All</li>
+          <li>Web Chat attachment path with message metadata</li>
+          <li>Growing textarea, Enter and Shift+Enter behaviour</li>
+        </ul></div>
+        <div class="card panel"><h3>Deployment and integration</h3><ul class="ticks">
+          <li>Build fixes: ESLint, TypeScript and the Windows path issue</li>
+          <li>Packaging and deployment with the Power Platform CLI</li>
+          <li>Copilot screen, navigation and properties in TX, MN and NC</li>
+          <li>Publishing and testing the apps</li>
+        </ul></div>
+      </div>
+      <div class="card panel" style="margin-top:24px"><h3>Development timeline</h3>
+        <ul class="timeline">
+          <li><b>Early December</b><span>Investigated the Microsoft Copilot Studio PCF sample and its structure.</span></li>
+          <li><b>Mid December</b><span>Authentication set up, React PCF architecture consolidated, existing agent retained, control identity resolved.</span></li>
+          <li><b>17 to 21 December</b><span>Message handling, greeting suppression, multi-file attachments, previews and UI refinements.</span></li>
+          <li><b>21 December</b><span>Integrated into the TX app, then replicated in MN and NC.</span></li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section id="stack" class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Technology stack</h2><p>Only technologies confirmed by the project record.</p></div>
+      <div class="three" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+        <div class="card appc"><h3>Microsoft Power Platform</h3><ul><li>Power Apps Canvas Apps</li><li>Power Apps Component Framework</li><li>Power Fx (app logic)</li></ul></div>
+        <div class="card appc"><h3>Frontend engineering</h3><ul><li>React</li><li>TypeScript</li><li>ESLint</li></ul></div>
+        <div class="card appc"><h3>Authentication and identity</h3><ul><li>Microsoft Entra ID</li><li>MSAL Browser</li><li>Delegated permissions</li></ul></div>
+        <div class="card appc"><h3>Copilot and AI</h3><ul><li>Microsoft Copilot Studio</li><li>Copilot Studio client SDK</li><li>Web Chat connection (SDK)</li></ul></div>
+        <div class="card appc"><h3>Development and deployment</h3><ul><li>Node.js and npm</li><li>Power Platform CLI (pac)</li><li>PCF test harness</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="outcomes">
+    <div class="wrap">
+      <div class="head"><h2>Engineering outcomes</h2><p>Verified technical outcomes. No business or performance figures are claimed.</p></div>
+      <div class="cols">
+        <div class="card panel"><ul class="ticks">
+          <li>A reusable, authenticated Copilot chat control built once and hosted in three Canvas Apps</li>
+          <li>User-delegated access to the agent, with no client secret or backend service</li>
+          <li>Text and multi-file messages, with previews, in one interface</li>
+        </ul></div>
+        <div class="card panel"><ul class="ticks">
+          <li>A clear split between the existing agent and the custom interface</li>
+          <li>A repeatable build and push process, including a fix for the Windows path problem</li>
+          <li>Integration into NC, TX and MN, published and reported as tested</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="card cta">
+        <h2>Need a custom Power Platform component?</h2>
+        <p>I build PCF controls, wire up authentication and integrate them into existing apps.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="./#contact">Get in touch</a>
+          <a class="btn btn-ghost" href="./Aadesh_Banode_Resume.pdf" download="Aadesh_Banode_Resume.pdf">Download resume</a>
+          <a class="btn btn-ghost" href="./bin-count-case-study.html">Bin Count case study</a>
+          <a class="btn btn-ghost" href="./operating-los-case-study.html">Operating LOS case study</a>
+          <a class="btn btn-ghost" href="./#projects">More projects</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Aadesh Banode. Power Platform and Power BI Developer, Nagpur, India.</span>
+    <a href="#top" id="top-link">Back to top</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("theme"), icon = document.getElementById("theme-icon");
+  var sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var moon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+  function paint() {
+    var dark = root.getAttribute("data-theme") !== "light";
+    icon.innerHTML = dark ? sun : moon;
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  btn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("portfolio-theme", next); } catch (e) {}
+    paint();
+  });
+  document.getElementById("top-link").addEventListener("click", function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -7,11 +7,9 @@
 <meta name="description" content="Case study by Aadesh Banode, Power Platform Developer: a reusable custom PCF control built with React and TypeScript that embeds a Microsoft Copilot Studio agent in three Power Apps Canvas Apps, with Microsoft Entra ID and MSAL authentication.">
 <meta name="keywords" content="Aadesh Banode, Power Platform Developer, Power Apps Developer, PCF Developer, Power Apps Component Framework, React, TypeScript, Microsoft Copilot Studio, Microsoft Entra ID, MSAL, enterprise Power Platform development">
 <link rel="canonical" href="https://aadeshbanode18.github.io/copilot-integration-case-study.html">
-<meta property="og:type" content="article">
 <meta property="og:title" content="Enterprise Copilot PCF Integration Case Study | Aadesh Banode">
 <meta property="og:description" content="A reusable React and TypeScript PCF control that brings a Copilot Studio agent, MSAL authentication and file attachments into three enterprise Canvas Apps.">
 <meta property="og:url" content="https://aadeshbanode18.github.io/copilot-integration-case-study.html">
-<meta property="og:image" content="https://aadeshbanode18.github.io/photo.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231274d6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='white'%3EAB%3C/text%3E%3C/svg%3E">
 <script>try{var t=localStorage.getItem("portfolio-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -244,6 +242,7 @@ pre.code .c{color:var(--muted)}
 .fv .n{padding:12px 16px;text-align:center;font-weight:600;font-size:.93rem;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px}
 .fv .n span{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px}
 .fv .n.dash{border-style:dashed;border-color:var(--warn)}
+.fv .n.dec{border-color:var(--accent);border-radius:999px;background:var(--raised)}
 .fv .n.final{border-color:var(--accent);background:var(--raised)}
 .fv .l{height:26px;position:relative;display:flex;justify-content:center}
 .fv .l::before{content:"";width:2px;background:var(--line-strong);height:100%}
@@ -297,7 +296,20 @@ code.mono,.ticks li,.cc p,.appc li{overflow-wrap:anywhere}
 .hero.cop .wrap{padding-bottom:56px}
 @media (max-width:900px){.hero-grid,.branch,.three{grid-template-columns:1fr}.fan{display:none}.three{margin-top:14px}}
 @media (prefers-reduced-motion:reduce){.typing span{animation:none;opacity:.6}}
-</style>
+/*rel*/.rel{display:block;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}.rel:hover{border-color:var(--accent);transform:translateY(-2px)}.rel small{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--cyan);margin-bottom:6px}.rel b{display:block;font-size:1.05rem;margin-bottom:6px}.rel span{display:block;color:var(--muted);font-size:.92rem}.rel em{display:inline-block;margin-top:12px;font-style:normal;font-weight:600;font-size:.9rem;color:var(--accent)}.rel-back{margin-top:24px}/*/rel*/</style>
+<!--seo-->
+<meta name="robots" content="index,follow">
+<meta name="author" content="Aadesh Banode">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Aadesh Banode">
+<meta property="og:image" content="https://aadeshbanode18.github.io/photo.jpg">
+<meta property="og:image:alt" content="Portrait of Aadesh Banode">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Enterprise Copilot PCF Integration Case Study | Aadesh Banode">
+<meta name="twitter:description" content="Case study by Aadesh Banode, Power Platform Developer: a reusable custom PCF control built with React and TypeScript that embeds a Microsoft Copilot Studio agent in three Power Apps Canvas Apps, with Microsoft Entra ID and MSAL authentication.">
+<meta name="twitter:image" content="https://aadeshbanode18.github.io/photo.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://aadeshbanode18.github.io/copilot-integration-case-study.html#article", "headline": "Enterprise Copilot PCF Integration Case Study", "description": "Case study by Aadesh Banode, Power Platform Developer: a reusable custom PCF control built with React and TypeScript that embeds a Microsoft Copilot Studio agent in three Power Apps Canvas Apps, with Microsoft Entra ID and MSAL authentication.", "url": "https://aadeshbanode18.github.io/copilot-integration-case-study.html", "mainEntityOfPage": "https://aadeshbanode18.github.io/copilot-integration-case-study.html", "image": "https://aadeshbanode18.github.io/photo.jpg", "author": {"@id": "https://aadeshbanode18.github.io/#person"}, "about": ["Microsoft Power Platform", "Enterprise solutions"], "inLanguage": "en", "dateModified": "2026-12-26"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://aadeshbanode18.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://aadeshbanode18.github.io/#projects"}, {"@type": "ListItem", "position": 3, "name": "Enterprise Copilot Integration: Custom PCF Component", "item": "https://aadeshbanode18.github.io/copilot-integration-case-study.html"}]}]}</script>
+<!--/seo-->
 </head>
 <body>
 <header class="top" id="top">
@@ -660,11 +672,39 @@ const handleClearAllFiles = (): void =&gt; {
 
   <section id="deeplink">
     <div class="wrap">
-      <div class="head"><h2>Cross-application navigation</h2><p>What I can document as verified is the in-app navigation to the Copilot screen. Diagram 7 of 7.</p></div>
-      <div class="fv" role="group" aria-label="Verified in-app navigation, then an unverified cross-application step shown dashed."><div class="n ">Home screen<span>Copilot button shown by a Visible rule</span></div><div class="lab">button select</div><div class="l"></div><div class="n ">Navigate to the Copilot screen<span>Same Canvas App</span></div><div class="l"></div><div class="n final">Copilot screen<span>Header + PCF chat control with configured properties</span></div><div class="lab">cross-app link</div><div class="l q"></div><div class="n dash">Opening the Copilot screen from a different application<span>Launch method, target app, parameters and receiving logic</span></div></div>
-      <div class="card panel" style="margin-top:24px">
-        <h3>What is not claimed here <span class="badge todo">Not verified</span></h3>
-        <p class="muted">Cross-application deep linking was part of the project scope, but the project record does not contain the source-app button formula, the destination app's start or screen logic, the URL or its parameters, or test results. I have not substituted a generic Power Apps pattern for the real implementation. This section will be completed from the actual formulas and a redacted example link.</p>
+      <div class="head"><h2>Cross-application navigation</h2><p>A URL parameter decides which screen the app opens first, so users can land directly on the Copilot screen. Diagram 7 of 7. <span class="badge ok">Implemented</span></p></div>
+      <div class="fv" role="group" aria-label="Deep-link navigation flow: the app reads the entry parameter; if it equals alt it opens the Copilot screen, otherwise the main screen.">
+        <div class="n">User opens the Canvas App<span>Through a deep link that includes <code class="mono">&amp;entry=alt</code>, or through the normal app link</span></div>
+        <div class="l"></div>
+        <div class="n">Read the <code class="mono">entry</code> parameter<span>The app checks the incoming URL parameter</span></div>
+        <div class="l"></div>
+        <div class="n dec">Is <code class="mono">entry</code> = "alt"?</div>
+      </div>
+      <div class="branch" style="margin-top:0;max-width:640px;margin-left:auto;margin-right:auto">
+        <div class="fv"><div class="l"></div><div class="lab" style="margin:0 0 4px">Yes</div><div class="n final">Copilot screen<span>Header and the PCF chat control</span></div></div>
+        <div class="fv"><div class="l"></div><div class="lab" style="margin:0 0 4px">No, or parameter absent</div><div class="n">Main / home screen<span>The default navigation path</span></div></div>
+      </div>
+      <div class="cols" style="margin-top:28px">
+        <div class="card panel">
+          <h3>How it works</h3>
+          <ol class="steps" style="margin-top:12px">
+            <li><div><h3>Open through a deep link</h3><p>The link opens the Canvas App with <code class="mono">&amp;entry=alt</code> added to its URL.</p></div></li>
+            <li><div><h3>Read the parameter</h3><p>The app reads the incoming <code class="mono">entry</code> parameter.</p></div></li>
+            <li><div><h3>Check the value</h3><p>It tests whether the value is <code class="mono">alt</code>.</p></div></li>
+            <li><div><h3>Copilot screen when true</h3><p>If so, the app navigates straight to the Copilot screen.</p></div></li>
+            <li><div><h3>Main screen otherwise</h3><p>If the parameter is missing or has another value, the app follows its default path to the main screen.</p></div></li>
+          </ol>
+        </div>
+        <div class="card panel">
+          <h3>What it is, and is not</h3>
+          <ul class="ticks">
+            <li>It is a <b>navigation mechanism</b>. It only chooses the first screen.</li>
+            <li>It does <b>not authenticate</b> anyone and <b>does not grant access</b>. Users still sign in through Microsoft Entra ID and MSAL, and access to the agent and to data is governed separately.</li>
+            <li>The Copilot screen can also be reached from the home-screen button inside the app (confirmed in the TX app, shown only to designated accounts).</li>
+          </ul>
+          <h3 style="margin-top:20px">Source verification <span class="badge todo">Not verified</span></h3>
+          <p class="muted">The behaviour above is confirmed. The exact Power Fx expression, the complete URL and the app identifiers are intentionally not published and still need to be checked against the source. How and where the link is generated and placed is not covered on this page.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -720,6 +760,7 @@ pac pcf push --publisher-prefix &lt;prefix&gt;</pre>
           <tr><td>Deployment</td><td><span class="badge ok">Tested</span></td><td><code class="mono">pac pcf push</code> recorded as successful.</td></tr>
           <tr><td>Application testing, TX</td><td><span class="badge ok">Tested</span></td><td>Published and tested; the button was visible and the agent worked.</td></tr>
           <tr><td>Application testing, MN and NC</td><td><span class="badge plan">Reported</span></td><td>Replicated, published and reported as tested.</td></tr>
+          <tr><td>Deep-link navigation (entry=alt)</td><td><span class="badge ok">Implemented</span></td><td>Behaviour confirmed by me as the developer. The formula and test output are not in the project record.</td></tr>
           <tr><td>Message and attachment end-to-end evidence</td><td><span class="badge todo">Not verified</span></td><td>Test output was not retained in the record.</td></tr>
           <tr><td>Formal UAT and production sign-off</td><td><span class="badge todo">Not verified</span></td><td>Not documented.</td></tr>
         </tbody></table></div>
@@ -751,7 +792,7 @@ pac pcf push --publisher-prefix &lt;prefix&gt;</pre>
         <div class="card panel"><h3>Deployment and integration</h3><ul class="ticks">
           <li>Build fixes: ESLint, TypeScript and the Windows path issue</li>
           <li>Packaging and deployment with the Power Platform CLI</li>
-          <li>Copilot screen, navigation and properties in TX, MN and NC</li>
+          <li>Copilot screen, navigation, entry=alt deep-link handling and properties in TX, MN and NC</li>
           <li>Publishing and testing the apps</li>
         </ul></div>
       </div>
@@ -796,7 +837,16 @@ pac pcf push --publisher-prefix &lt;prefix&gt;</pre>
     </div>
   </section>
 
-  <section class="alt">
+  <!--related-->
+  <section class="alt" aria-labelledby="rel-h">
+    <div class="wrap">
+      <div class="head"><h2 id="rel-h">More case studies</h2><p>The other flagship enterprise projects in this portfolio.</p></div>
+      <div class="grid2"><a class="card rel" href="./operating-los-case-study.html"><small>Power BI and data engineering</small><b>Operating LOS Power BI Reporting Solution</b><span>Enterprise financial and operational reporting for a US-based Oil &amp; Gas company.</span><em>View case study &rarr;</em></a><a class="card rel" href="./bin-count-case-study.html"><small>Enterprise Power Platform development</small><b>Bin Count &amp; Warehouse Inventory Management Solution</b><span>Canvas Apps, a scheduled SQL Server to SharePoint sync and Power BI reporting.</span><em>View case study &rarr;</em></a></div>
+      <p class="rel-back"><a class="btn btn-ghost" href="./#projects">&larr; Back to all projects</a></p>
+    </div>
+  </section>
+<!--/related-->
+  <section>
     <div class="wrap">
       <div class="card cta">
         <h2>Need a custom Power Platform component?</h2>
